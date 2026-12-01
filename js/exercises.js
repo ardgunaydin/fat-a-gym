@@ -20,6 +20,9 @@ let searchTerm = "";
 let restTimerId = null;
 let restRemainingSeconds = 0;
 
+// The full rest time of the open exercise, used to draw the green ring.
+let restTotalSeconds = 0;
+
 // The favorite exercises are kept in the browser under our own key,
 // so the saved workout of the workout builder is not touched.
 const FAVORITES_KEY = "fatagym-favorites";
@@ -189,6 +192,18 @@ function formatRestTime(totalSeconds) {
   return minutes + ":" + String(seconds).padStart(2, "0");
 }
 
+// Shrinks the green ring with the remaining time: the CSS reads --rest-progress
+// in its conic-gradient, so 100% is a full ring and 0% an empty one.
+function updateRestProgress(display) {
+  let percent = 0;
+
+  if (restTotalSeconds > 0) {
+    percent = (restRemainingSeconds / restTotalSeconds) * 100;
+  }
+
+  display.style.setProperty("--rest-progress", Math.max(0, percent) + "%");
+}
+
 // Counts the remaining rest time down to zero, one second at a time.
 function runRestCountdown(display) {
   // Only one countdown may run, so an older one is removed first.
@@ -197,6 +212,7 @@ function runRestCountdown(display) {
   restTimerId = setInterval(function () {
     restRemainingSeconds = restRemainingSeconds - 1;
     display.textContent = formatRestTime(restRemainingSeconds);
+    updateRestProgress(display);
 
     if (restRemainingSeconds <= 0) {
       stopRestCountdown();
@@ -214,8 +230,10 @@ function stopRestCountdown() {
 // Puts the rest time back to the full value of the exercise and shows it.
 function resetRestCountdown(restSeconds, display) {
   stopRestCountdown();
+  restTotalSeconds = restSeconds;
   restRemainingSeconds = restSeconds;
   display.textContent = formatRestTime(restSeconds);
+  updateRestProgress(display);
 }
 
 // Builds the rest timer of one exercise: the start, pause and reset buttons and the remaining time.
@@ -250,6 +268,7 @@ function createRestTimer(exercise) {
     if (restRemainingSeconds <= 0) {
       restRemainingSeconds = exercise.rest;
       display.textContent = formatRestTime(restRemainingSeconds);
+      updateRestProgress(display);
     }
 
     runRestCountdown(display);
