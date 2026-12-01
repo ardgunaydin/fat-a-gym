@@ -23,6 +23,10 @@ let restRemainingSeconds = 0;
 // The full rest time of the open exercise, used to draw the green ring.
 let restTotalSeconds = 0;
 
+// The display that shows the running rest. It changes when another exercise is
+// opened, so a running rest keeps counting on the new detail panel.
+let restDisplay = null;
+
 // The favorite exercises are kept in the browser under our own key,
 // so the saved workout of the workout builder is not touched.
 const FAVORITES_KEY = "fatagym-favorites";
@@ -208,17 +212,23 @@ function updateRestProgress(display) {
 function runRestCountdown(display) {
   // Only one countdown may run, so an older one is removed first.
   clearInterval(restTimerId);
+  restDisplay = display;
 
   restTimerId = setInterval(function () {
     restRemainingSeconds = restRemainingSeconds - 1;
-    display.textContent = formatRestTime(restRemainingSeconds);
-    updateRestProgress(display);
+    restDisplay.textContent = formatRestTime(restRemainingSeconds);
+    updateRestProgress(restDisplay);
 
     if (restRemainingSeconds <= 0) {
       stopRestCountdown();
-      display.textContent = "Rest finished";
+      restDisplay.textContent = "Rest finished";
     }
   }, 1000);
+}
+
+// Tells whether a rest is counting down right now.
+function isRestRunning() {
+  return restTimerId !== null;
 }
 
 // Stops the countdown but keeps the remaining time on the display.
@@ -248,8 +258,15 @@ function createRestTimer(exercise) {
   const display = document.createElement("span");
   display.className = "rest-timer-time";
 
-  // Opening another exercise stops the old countdown and shows the new rest time.
-  resetRestCountdown(exercise.rest, display);
+  // A running rest keeps counting when another exercise is opened; its remaining
+  // time moves to the new panel. Without a running rest, the new rest time is shown.
+  if (isRestRunning()) {
+    restDisplay = display;
+    display.textContent = formatRestTime(restRemainingSeconds);
+    updateRestProgress(display);
+  } else {
+    resetRestCountdown(exercise.rest, display);
+  }
 
   const startButton = document.createElement("button");
   startButton.className = "rest-timer-button";
