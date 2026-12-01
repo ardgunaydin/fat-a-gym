@@ -30,13 +30,13 @@ Developed for the **Team Project** course at the **University of Lodz**.
 
 **Planned.** A muscle heatmap that colours the muscles targeted by the exercises in a routine, a workout mode with step-by-step progress, set tracking and rest timers, plus workout history, favorite exercises and basic progress statistics.
 
-User accounts and server-side profiles are out of scope for this term: the project has no backend and no database.
+User accounts are being added in Sprint 4 through a small Node.js server in `server/`. Data is kept in JSON files in `server/data/`; there is no database.
 
 ## Technology Stack
 
-HTML5, CSS3 and JavaScript for the application itself, SVG for the interactive anatomy, JSON for the exercise data, LocalStorage for saved workouts, Git and GitHub for version control.
+HTML5, CSS3 and JavaScript for the application itself, SVG for the interactive anatomy, JSON for the exercise data, LocalStorage for saved workouts, Node.js with Express for the server, Git and GitHub for version control.
 
-There is no backend and no build step.
+The front end has no build step.
 
 ## UI/UX Design
 
@@ -49,6 +49,24 @@ A modern and sporty interface: black or dark grey background with a neon green a
 3. Open `index.html` through that server.
 
 Opening `index.html` directly from the file system does not work: the browser blocks reading the JSON data files over the `file://` protocol.
+
+## Running the server
+
+The server lives in `server/` and needs [Node.js](https://nodejs.org) (LTS version).
+
+```
+cd server
+npm install
+npm start
+```
+
+`npm install` is needed only the first time, or after a new package is added. The server runs on port 3000; open http://localhost:3000/api/health to check it. The answer is `{"status":"ok"}`. Stop the server with Ctrl+C.
+
+| Route | Method | Answer |
+|---|---|---|
+| `/api/health` | GET | `{ "status": "ok" }` when the server is running |
+
+Data files are kept in `server/data/`. The `node_modules/` folder is created by `npm install` and is not committed.
 
 ## Project Structure
 
@@ -68,6 +86,10 @@ Opening `index.html` directly from the file system does not work: the browser bl
     │   └── one JSON file per muscle group
     ├── assets/
     │   └── anatomy/
+    ├── server/
+    │   ├── index.js
+    │   ├── package.json
+    │   └── data/
     └── docs/
 
 Exercise data is split into one file per muscle group instead of a single `exercises.json`, so that two people never edit the same file.
@@ -116,7 +138,7 @@ The full prioritized backlog is maintained on the Trello board.
 
 ## Project Status
 
-Sprint 2 (30 October – 13 November 2026) is closing. The front and back muscle maps, the exercise list and detail panel, exercise search, favorites, filters and the workout builder with LocalStorage are on `main`. Seven of the eight muscle groups have exercise data with photos; `data/shoulders.json` has not been added yet, so the Shoulders region shows the empty-list message.
+Sprint 4 (27 November – 11 December 2026) is in progress. All eight muscle groups have exercise data with photos, and the front and back maps, search, favorites, filters, the workout builder, Workout Mode, the rest timer and the light and dark themes are on `main`. This sprint adds the server: the server skeleton in week 1, registration and login in week 2.
 
 ## Academic Information
 
