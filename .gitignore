@@ -1,0 +1,3 @@
+# Node.js dependencies of the server (created by npm install)
+node_modules/
+npm-debug.log*
