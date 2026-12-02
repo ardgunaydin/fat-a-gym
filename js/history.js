@@ -128,10 +128,23 @@ function createHistorySection() {
     return null;
   }
 
+  // Without a grid area the section lands in the first column, under the body map.
+  const placement = document.createElement("style");
+  placement.textContent =
+    "@media (min-width: 768px) { #workout-history { grid-column: 2; } }";
+  document.head.appendChild(placement);
+
   const section = document.createElement("section");
   section.id = "workout-history";
   section.setAttribute("aria-label", "Workout history");
-  layout.appendChild(section);
+
+  const workoutList = document.getElementById("workout-list");
+
+  if (workoutList) {
+    workoutList.after(section);
+  } else {
+    layout.appendChild(section);
+  }
 
   return section;
 }
