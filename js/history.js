@@ -81,6 +81,7 @@ function createFinishWorkoutButton(container) {
 
     renderWorkoutList(document.getElementById("workout-list"));
     renderWorkoutHistory(container);
+    document.dispatchEvent(new CustomEvent("workoutFinished"));
   });
 
   return finishButton;
