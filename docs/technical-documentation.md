@@ -87,6 +87,7 @@ All muscle-group data files use the same 14-field record format, so one piece of
 | `data/chest.json` | chest | 5 |
 | `data/glutes.json` | glutes | 5 |
 | `data/legs.json` | legs | 5 |
+| `data/shoulders.json` | shoulders | 5 |
 | `data/triceps.json` | triceps | 5 |
 
 The photo fields are optional values inside a required structure: every record carries all four photo fields, and a field holds an empty string when that photo is not used. The detail panel then shows only the photos that are present, so a record with two, one or no photos is displayed correctly.
@@ -134,7 +135,7 @@ before drawing the new list, in the same way as the filter panel starts again.
 
 ### Favorite exercises
 
-Favorites are stored  the browser with `localStorage`, under the key `fatagym-favorites`. The stored
+Favorites are stored in the browser with `localStorage`, under the key `fatagym-favorites`. The stored
 value is a JSON array of exercise `id` values, which is why every record needs a unique `id`.
 
 | Function | Role |
@@ -170,6 +171,25 @@ Pause and Reset do two different things. Pause stops the interval and leaves the
 
 Opening another exercise calls `resetRestCountdown()` while the panel is built, so a timer left running on the previous exercise stops and the new rest value is shown. The feature stays inside `js/exercises.js` and the detail panel; the shared `index.html` and `js/storage.js` are not touched.
 
+### Workout history
+
+A finished workout is kept in `localStorage` under the key `fat-a-gym-history`. This is a different
+key from `fat-a-gym-workout`, which holds the workout that is being built, so finishing a workout
+empties the current one without losing what was done before.
+
+| Function | Role |
+|---|---|
+| `getWorkoutHistory()` | Reads the saved history, and returns an empty list when nothing is saved |
+| `addWorkoutToHistory(workout)` | Adds one finished workout to the history and saves it |
+| `finishCurrentWorkout()` | Moves the current workout into the history, then clears the workout and the completed marks |
+
+One entry holds the finish time and the names of the exercises, not the whole records, so a corrected
+name or a new photo is picked up from the JSON files automatically. The entry is added with
+`unshift()`, so the newest workout is first and the list is never sorted when it is drawn.
+
+The section is built in `createHistorySection()`, so the shared `index.html` only gets the script
+line. The same function adds one CSS rule that places the section under My Workout in the two-column
+layout. When nothing is saved the section shows `No finished workouts yet.`
 
 ## 4. HTML Structure — `index.html`
 
@@ -213,6 +233,7 @@ The scripts are included in the following order:
 - `js/anatomy.js`
 - `js/anatomy-view.js`
 - `js/workout-builder.js`
+- `js/history.js`
 - `js/main.js`
 
 This separation keeps the HTML structure, visual styling, and application logic in separate files.
