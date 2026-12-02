@@ -74,6 +74,18 @@ The available equipment options depend on the selected muscle group. If no exerc
 
 ![Rest timer showing Rest finished when the countdown reaches zero](images/user-manual/rest-finished.png)
 
+### Seeing your workout history
+
+1. Build your workout in **My Workout**, then select **Finish Workout** in the history section below it.
+2. The finished workout is added to **Workout History** with its date, its time and the names of its exercises, and **My Workout** is emptied for the next session.
+3. The newest workout is at the top of the list.
+4. Your history is stored in this browser, so it is still there after you refresh the page.
+5. Before you finish your first workout the section shows **No finished workouts yet.**
+
+![My Workout with two exercises and the Finish Workout button in the workout history section](images/user-manual/finish-workout.png)
+
+![Workout History with three finished workouts, the newest one at the top, and My Workout empty again](images/user-manual/workout-history.png)
+
 ### When a muscle group has no exercises
 
 If the selected muscle group has no exercise data yet, the list shows the message **No exercises for this muscle yet.** If a search or a filter has no match, the list shows **No exercises match these filters.** The page keeps working, so you can select another muscle or clear the search box.
