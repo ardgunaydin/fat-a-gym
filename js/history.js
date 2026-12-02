@@ -27,6 +27,10 @@ function addWorkoutToHistory(workout) {
     finishedAt: new Date().toISOString(),
     exercises: workout.map(function (exercise) {
       return exercise.name || "Unnamed exercise";
+    }),
+    // The muscle group is saved too, so the statistics panel can count by muscle.
+    muscles: workout.map(function (exercise) {
+      return exercise.muscle || "";
     })
   };
 
