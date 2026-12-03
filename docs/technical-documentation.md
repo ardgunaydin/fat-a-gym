@@ -182,6 +182,8 @@ empties the current one without losing what was done before.
 | `getWorkoutHistory()` | Reads the saved history, and returns an empty list when nothing is saved |
 | `addWorkoutToHistory(workout)` | Adds one finished workout to the history and saves it |
 | `finishCurrentWorkout()` | Moves the current workout into the history, then clears the workout and the completed marks |
+| `createClearHistoryButton(container)` | Draws the Clear History button, which is only shown when the history is not empty |
+| `createClearConfirmation(container)` | Replaces that button with the question and the Yes, clear / Cancel buttons |
 
 One entry holds the finish time and the names of the exercises, not the whole records, so a corrected
 name or a new photo is picked up from the JSON files automatically. The entry is added with
@@ -190,6 +192,37 @@ name or a new photo is picked up from the JSON files automatically. The entry is
 The section is built in `createHistorySection()`, so the shared `index.html` only gets the script
 line. The same function adds one CSS rule that places the section under My Workout in the two-column
 layout. When nothing is saved the section shows `No finished workouts yet.`
+
+Clearing the history is asked inside the page instead of `window.confirm()`, because the buttons of
+the browser dialog are written in the language of the browser while the application is in English.
+Selecting Cancel draws the section again, so nothing is deleted. Selecting Yes, clear removes the
+key from `localStorage` and sends the `historyCleared` event, so the statistics panel can redraw
+itself without a page reload.
+
+### Workout statistics
+
+The statistics panel reads the same history and shows three summaries. It never touches
+`localStorage` itself; it only calls `getWorkoutHistory()` from `js/history.js`.
+
+| Function | Role |
+|---|---|
+| `getTotalWorkouts(history)` | Counts every finished workout |
+| `getLastSevenDays(history, now)` | Counts the finished workouts day by day, for today and the six days before it |
+| `getDaysTrained(days)` | Counts how many of those seven days have at least one workout |
+| `listTrainedDays(days)` | Writes those days out, for example `Sat 28 · Mon 30` |
+| `getMostTrainedMuscle(history)` | Counts the muscle groups of the saved exercises and returns the most frequent one |
+
+The days line is an expandable row built with `<details>` and `<summary>`, so the arrow, the open
+and closed state and the keyboard support come from the browser. There is no bar chart, because a
+bar height would need a daily goal and the application does not define one.
+
+`getMostTrainedMuscle()` counts exercises, not workouts, and entries saved before the muscle group
+was added to the history have no muscle field, so they are skipped. When two muscles have the same
+count both names are shown, because picking one of them would be arbitrary.
+
+The section is built in `createStatisticsSection()` and placed after the history section, so the
+shared `index.html` only gets the script line and `css/style.css` is not edited. The panel redraws
+itself on the `workoutFinished` and `historyCleared` events.
 
 ## 4. HTML Structure — `index.html`
 
@@ -234,6 +267,7 @@ The scripts are included in the following order:
 - `js/anatomy-view.js`
 - `js/workout-builder.js`
 - `js/history.js`
+- `js/statistics.js`
 - `js/main.js`
 
 This separation keeps the HTML structure, visual styling, and application logic in separate files.
