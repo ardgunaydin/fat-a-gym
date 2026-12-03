@@ -86,6 +86,29 @@ The available equipment options depend on the selected muscle group. If no exerc
 
 ![Workout History with three finished workouts, the newest one at the top, and My Workout empty again](images/user-manual/workout-history.png)
 
+### Clearing your workout history
+
+1. The **Clear History** button appears next to Finish Workout as soon as you have at least one finished workout.
+2. Select it, and the section asks **Delete all finished workouts? This cannot be undone.**
+3. Select **Cancel** to keep everything, or **Yes, clear** to delete the whole history.
+4. After clearing, the history shows **No finished workouts yet.** again and the statistics are emptied with it.
+
+![The workout history asking Delete all finished workouts with the Yes, clear and Cancel
+buttons](images/user-manual/clear-history.png)
+
+### Seeing your statistics
+
+1. **Workout Statistics** is under Workout History and is filled from your finished workouts.
+2. **Workouts finished in total** counts every workout you have finished.
+3. **Days trained in the last 7 days** shows for example **2 of 7**. Select the row to open the list of those days.
+4. **Muscle you train the most** counts the muscle groups of your saved exercises. When two muscles have the same
+count, both names are shown.
+5. The numbers change as soon as you finish a workout, without reloading the page.
+6. Before your first workout the panel shows **Finish a workout to see your statistics.**
+
+![Workout Statistics showing three finished workouts, two of the last seven days and Legs as the most trained
+muscle](images/user-manual/workout-statistics.png)
+
 ### When a muscle group has no exercises
 
 If the selected muscle group has no exercise data yet, the list shows the message **No exercises for this muscle yet.** If a search or a filter has no match, the list shows **No exercises match these filters.** The page keeps working, so you can select another muscle or clear the search box.
