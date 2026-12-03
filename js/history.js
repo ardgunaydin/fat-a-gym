@@ -87,6 +87,56 @@ function createFinishWorkoutButton(container) {
   return finishButton;
 }
 
+// The question is asked inside the page, because the buttons of window.confirm() are written
+// in the language of the browser and the whole app is in English.
+function createClearConfirmation(container) {
+  const confirmation = document.createElement("div");
+  confirmation.className = "history-confirm";
+
+  const question = document.createElement("span");
+  question.textContent = "Delete all finished workouts? This cannot be undone.";
+
+  const yesButton = document.createElement("button");
+  yesButton.type = "button";
+  yesButton.textContent = "Yes, clear";
+
+  yesButton.addEventListener("click", function () {
+    localStorage.removeItem(HISTORY_STORAGE_KEY);
+    renderWorkoutHistory(container);
+    document.dispatchEvent(new CustomEvent("historyCleared"));
+  });
+
+  const noButton = document.createElement("button");
+  noButton.type = "button";
+  noButton.textContent = "Cancel";
+
+  // Drawing the section again brings the normal buttons back and keeps every workout.
+  noButton.addEventListener("click", function () {
+    renderWorkoutHistory(container);
+  });
+
+  const actions = document.createElement("div");
+  actions.className = "history-confirm-actions";
+  actions.append(yesButton, noButton);
+
+  confirmation.append(question, actions);
+
+  return confirmation;
+}
+
+// Promised in the sprint 3 summary: the history grows without a limit, so it needs a way out.
+function createClearHistoryButton(container) {
+  const clearButton = document.createElement("button");
+  clearButton.type = "button";
+  clearButton.textContent = "Clear History";
+
+  clearButton.addEventListener("click", function () {
+    clearButton.replaceWith(createClearConfirmation(container));
+  });
+
+  return clearButton;
+}
+
 function renderWorkoutHistory(container) {
   if (!container) {
     return;
@@ -96,7 +146,11 @@ function renderWorkoutHistory(container) {
 
   const heading = document.createElement("h2");
   heading.textContent = "Workout History";
-  container.append(heading, createFinishWorkoutButton(container));
+  const buttons = document.createElement("div");
+  buttons.className = "history-buttons";
+  buttons.append(createFinishWorkoutButton(container));
+
+  container.append(heading, buttons);
 
   const history = getWorkoutHistory();
 
@@ -106,6 +160,9 @@ function renderWorkoutHistory(container) {
     container.appendChild(emptyMessage);
     return;
   }
+
+  // The button only appears when there is something to clear.
+  buttons.appendChild(createClearHistoryButton(container));
 
   const list = document.createElement("ul");
 
@@ -136,7 +193,13 @@ function createHistorySection() {
   // Without a grid area the section lands in the first column, under the body map.
   const placement = document.createElement("style");
   placement.textContent =
-    "@media (min-width: 768px) { #workout-history { grid-column: 2; } }";
+    "@media (min-width: 768px) { #workout-history { grid-column: 2; } }" +
+    "#workout-history .history-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem;" +
+    " align-items: center; }" +
+    "#workout-history .history-confirm { flex-basis: 100%; display: grid; gap: 0.5rem;" +
+    " justify-items: start; }" +
+    "#workout-history .history-confirm span { font-size: var(--text-sm); color: var(--muted); }" +
+    "#workout-history .history-confirm-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }";
   document.head.appendChild(placement);
 
   const section = document.createElement("section");
