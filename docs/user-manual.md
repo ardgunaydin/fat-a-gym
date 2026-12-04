@@ -10,6 +10,18 @@
 
 ![FATaGYM main page showing the introduction and interactive body map with Front and Back view buttons](images/user-manual/main-page.png)
 
+### Switching between front and back view
+
+1. The body map opens on the **front** view. The **Front** button is filled with the accent colour, so you can see which view is on the screen.
+2. Select **Back** to turn the body around. The back muscles appear: back, glutes, legs, shoulders and triceps.
+3. Select **Front** to return to the front view. The map always keeps the view you chose until you change it.
+4. In both views, click a muscle to see its exercises. If you select a muscle on one side, the same muscle is marked on the other side too, so it is still marked when you turn the body.
+5. Under the **Front** and **Back** buttons, a small colour scale shows what the colours of the muscles mean, from **Not trained** to **Trained often**.
+
+![The back view of the body map on a phone with the Back button pressed and the back muscle selected](images/user-manual/back-view-phone.jpeg)
+
+![The front view of the body map on a phone with the Front button pressed and the chest selected](images/user-manual/front-view-phone.jpeg)
+
 ## Filtering exercises
 
 1. Select a muscle on the body map to display its exercises.
