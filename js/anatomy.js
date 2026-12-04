@@ -5,16 +5,15 @@
     view.innerHTML = `
         <svg viewBox="0 0 480 837" xmlns="http://www.w3.org/2000/svg">
         <style>
-    #anatomy-view .muscle[data-intensity] {
-        fill: transparent !important;
+    #anatomy-view svg[data-view="front"] .muscle[data-intensity]:not([data-intensity="0"]) {
+        fill: var(--heatmap-color);
+        fill-opacity: 0.45;
     }
-
-    #anatomy-view .muscle[data-intensity]:hover,
-    #anatomy-view .muscle[data-intensity].selected {
-        fill: var(--heatmap-color) !important;
-        fill-opacity: 0.65 !important;
+    #anatomy-view svg[data-view="front"] .muscle[data-intensity]:not([data-intensity="0"]):hover,
+    #anatomy-view svg[data-view="front"] .muscle[data-intensity]:not([data-intensity="0"]).selected {
+        fill-opacity: 0.65;
     }
-</style>
+        </style>
             <image href="assets/anatomy/body.webp" x="0" y="0" width="960" height="837"/>
 
                         <path class="muscle" data-muscle="shoulders"
@@ -59,68 +58,28 @@
             detail: { muscle: muscle.dataset.muscle }
         }));
     });
-const frontSvg = view.querySelector('svg');
+    const frontSvg = view.querySelector('svg');
+    frontSvg.dataset.view = 'front';
 
-function updateFrontHeatmap() {
-    const workout = loadWorkout();
-    const muscleCounts = {};
-
-    workout.forEach((exercise) => {
-        const muscle = exercise.muscle;
-
-        if (muscle) {
-            muscleCounts[muscle] =
-                (muscleCounts[muscle] || 0) + 1;
-        }
-    });
-
-    frontSvg.querySelectorAll('.muscle[data-muscle]')
-        .forEach((region) => {
+    function updateFrontHeatmap(stats = {}) {
+        frontSvg.querySelectorAll('.muscle[data-muscle]').forEach((region) => {
             const muscle = region.dataset.muscle;
-            const count = muscleCounts[muscle] || 0;
+            const count = stats[muscle]?.count || 0;
+            const intensity = Math.min(count, 3);
+            region.dataset.intensity = String(intensity);
+            region.dataset.count = String(count);
+            // Use the same theme colours as the legend in anatomy-view.js.
+            region.style.setProperty('--heatmap-color', intensity ? `var(--heat-${intensity})` : 'transparent');
 
-            region.dataset.intensity = Math.min(count, 3);
-            const colors = [
-    "transparent",
-    "#facc15",
-    "#f97316",
-    "#ef4444"
-];
-region.style.setProperty(
-    '--heatmap-color',
-    colors[Math.min(count, 3)]
-);
-            region.dataset.count = count;
-
-let tooltip = region.querySelector('title');
-
-if (!tooltip) {
-    tooltip = document.createElementNS(
-        'http://www.w3.org/2000/svg', 'title'
-    );
-    region.prepend(tooltip);
-}
-
-tooltip.textContent =
-    `Muscle: ${muscle}\n` +
-    `Exercises: ${count}\n` +
-    `Intensity: ${Math.min(count, 3)}/3`;
+            let tooltip = region.querySelector('title');
+            if (!tooltip) {
+                tooltip = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+                region.prepend(tooltip);
+            }
+            tooltip.textContent = `Muscle: ${muscle}\nExercises in history: ${count}\nIntensity: ${intensity}/3`;
         });
-}
+    }
 
-updateFrontHeatmap();
-const workoutList = document.getElementById('workout-list');
-
-if (workoutList) {
-    const workoutObserver = new MutationObserver(() => {
-        updateFrontHeatmap();
-    });
-
-    workoutObserver.observe(workoutList, {
-        childList: true,
-        subtree: true
-    });
-}
-
-window.addEventListener('storage', updateFrontHeatmap);
+    updateFrontHeatmap();
+    document.addEventListener('fatagym:history-stats', (event) => updateFrontHeatmap(event.detail));
 })();

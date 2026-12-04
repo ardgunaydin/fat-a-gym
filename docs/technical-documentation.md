@@ -185,8 +185,7 @@ empties the current one without losing what was done before.
 | `createClearHistoryButton(container)` | Draws the Clear History button, which is only shown when the history is not empty |
 | `createClearConfirmation(container)` | Replaces that button with the question and the Yes, clear / Cancel buttons |
 
-One entry holds the finish time and the names of the exercises, not the whole records, so a corrected
-name or a new photo is picked up from the JSON files automatically. The entry is added with
+One entry holds the finish time, exercise names and corresponding muscle identifiers, not the whole exercise records. Older entries may have only the exercise names. The entry is added with
 `unshift()`, so the newest workout is first and the list is never sorted when it is drawn.
 
 The section is built in `createHistorySection()`, so the shared `index.html` only gets the script
@@ -267,6 +266,7 @@ The scripts are included in the following order:
 - `js/anatomy-view.js`
 - `js/workout-builder.js`
 - `js/history.js`
+- `js/recommendations.js`
 - `js/statistics.js`
 - `js/main.js`
 
@@ -565,3 +565,24 @@ A legend under the Front/Back buttons explains the heatmap colours in four steps
 - The back shapes are hand-measured polygons and follow the muscle outlines only roughly.
 - The shapes can only be selected with a mouse or a finger at the moment. Keyboard access (Tab, Enter, Space) is planned for week 2 of Sprint 4.
 - Forearms, neck and hands are not clickable on the back view.
+
+
+## Sprint 4 — Front Muscle Heatmap and Workout Recommendations
+
+### Front muscle heatmap
+
+The front map in `js/anatomy.js` counts exercise occurrences in finished workouts, not the current workout list. The recommendation module reads the history with `getWorkoutHistory()` and sends the muscle counts through the `fatagym:history-stats` event. Each front region receives `data-count` and `data-intensity = Math.min(count, 3)`. Zero means no exercise in the saved history; one, two and three mean one, two and three or more occurrences respectively. Paired regions use the same count. Trained regions remain coloured without hovering. The existing theme variables `--heat-1`, `--heat-2` and `--heat-3` are shared with the legend. The back map is not modified.
+
+### Rule-based workout recommendations
+
+`js/recommendations.js` reads the eight exercise JSON files and the saved workout history. For each completed workout, the saved `muscles` array is used; for older entries without a valid muscle at an exercise position, the exercise name is matched to the catalog. Unknown exercises and invalid or future dates are skipped.
+
+Rules:
+
+1. Record each muscle's most recent finished workout date and total exercise count.
+2. A muscle is overdue if it has no recorded training or its last training was at least seven days (168 hours) ago.
+3. Rank muscles by inactivity: never trained first, then oldest date first. Ties follow the fixed catalog group order.
+4. Recommend up to three distinct exercises from overdue groups, taking one per group before returning for additional exercises. If no overdue group has available exercises, show a message instead of recommending recently trained muscles.
+5. Render the recommendations under Workout History and refresh on `workoutFinished`, `historyCleared`, cross-tab history storage changes and when the page loads. No workout is added automatically.
+
+This is a deterministic rule-based algorithm. It does not use machine learning, predictions or an external AI service. The history storage format is unchanged.
