@@ -503,3 +503,65 @@ The names must be written exactly like this (lower case, plural where shown), be
 - The clickable areas are hand-measured polygons and follow the muscle outlines only roughly. A drawing with a separate SVG path for each muscle would be more exact.
 - Forearms, neck and hands are not clickable.
 - The source and the licence of the body picture still have to be documented.
+## Back View and View Switching — Hassan
+
+### Purpose
+The body map has a front view and a back view. The user turns the body with two buttons, **Front** and **Back**. Both views use the same muscle shapes, the same click handling and the same `muscleSelected` event, so the rest of the app does not know which view is on the screen.
+
+### Files
+| File | Role |
+|---|---|
+| `js/anatomy.js` | Builds the front view and handles the click for both views. |
+| `js/anatomy-view.js` | Adds the back view, the Front/Back buttons, the muscle name tooltip and the heatmap colour legend. It must be loaded **after** `js/anatomy.js`. |
+| `assets/anatomy/body.webp` | One picture (960 × 837 px): the front view on the left half, the back view on the right half. |
+
+If `js/anatomy-view.js` does not find the front map, it writes a warning to the console and stops, so the front map keeps working alone.
+
+### The back view
+`js/anatomy-view.js` holds the back map as an SVG string and adds it to `#anatomy-view` after the front map. It uses the **right half** of the same picture:
+
+```html
+<svg class="anatomy-back" data-view="back" viewBox="480 0 480 837"> ... </svg>
+```
+
+The front view starts at x = 0 and the back view at x = 480 (`viewBox="480 0 480 837"`), so the coordinates of the back polygons are pixel positions on the full 960 × 837 picture, and both views have the same scale.
+
+The back map has transparent shapes on the picture, in the same way as the front map. Every shape has `class="muscle"` and a `data-muscle` value:
+
+| `data-muscle` | Area on the back view | Shapes |
+|---|---|---|
+| `back` | Upper and middle back | 1 |
+| `glutes` | Buttocks | 1 |
+| `legs` | Back of the thighs and the calves | 1 |
+| `shoulders` | Rear shoulders | 2 (left, right) |
+| `triceps` | Back of the upper arms | 2 (left, right) |
+
+The two shoulder and the two triceps shapes have a transparent outline (`stroke="transparent"` with `stroke-width` 10 and 14). The outline is part of the area that reacts to a touch, so the small shapes are easier to hit with a finger. As on the front map, the shapes have no HTML id, because the same muscle exists in both views.
+
+The muscle names are the same as in the exercise database, so a click on a back shape loads `data/back.json`, `data/glutes.json`, `data/legs.json`, `data/shoulders.json` or `data/triceps.json`.
+
+### Front and Back buttons
+The buttons are created in JavaScript and placed above the map, inside `<div class="view-switch" role="group" aria-label="Body view">`:
+
+1. `showView(view)` sets `display: none` on the view that is not wanted and clears it on the other one. Both SVGs stay in the page, so no map has to be built again.
+2. Each button has `aria-pressed="true"` when its view is on the screen and `"false"` otherwise. The pressed button is filled with the accent colour.
+3. The muscle name tooltip is hidden when the view changes, so it cannot stay on the screen over the other view.
+4. `showView('front')` runs once at the start, so the page opens on the front view.
+
+The buttons are 96 × 44 px. `#anatomy-view` is a row flex container in `css/anatomy.css`; `js/anatomy-view.js` sets `flex-direction: column` on it so the buttons sit above the map and the map keeps its full width on a phone (it was 93 px wide at 375 px before this rule).
+
+### Click handling and selection in the two views
+No new click code was needed for the back view. The one listener on `#anatomy-view` (see "Click handling" above) finds the clicked shape with `closest('.muscle')`, so it works for a shape of either SVG.
+
+`js/anatomy-view.js` listens to `muscleSelected` on `document` and sets the class `selected` on **every** shape whose `data-muscle` equals the selected muscle, in both views. For that reason the legs (or the shoulders) are marked in the front view and in the back view at the same time, and the selection is still there after the user switches the view.
+
+### Muscle name tooltip
+One small box (`.muscle-tooltip`) is moved with the pointer. It shows the name from the `MUSCLE_NAMES` list, for the front and the back shapes. It does not appear on touch screens, because a phone has no hover.
+
+### Heatmap colour legend
+A legend under the Front/Back buttons explains the heatmap colours in four steps, from "Not trained" (`data-intensity` 0) to "Trained often" (3). It is visible in both views. The colours of steps 1–3 are the CSS variables `--heat-1`, `--heat-2` and `--heat-3`, defined once in `js/anatomy-view.js`; the legend and the painted regions both use them. In the light theme steps 1 and 2 are darker than in the dark theme, because the original colours did not reach a contrast of 3:1 on the light page. The measured values are in `docs/sprint-4/heatmap-legend-contrast-hassan.md`.
+
+### Known limits
+- The back shapes are hand-measured polygons and follow the muscle outlines only roughly.
+- The shapes can only be selected with a mouse or a finger at the moment. Keyboard access (Tab, Enter, Space) is planned for week 2 of Sprint 4.
+- Forearms, neck and hands are not clickable on the back view.
