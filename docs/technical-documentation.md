@@ -211,7 +211,63 @@ Additional custom properties define:
 
 Hover effects are applied inside `@media (hover: hover)` to avoid relying on hover interactions on touch-only devices. The `prefers-reduced-motion: reduce` media query disables transitions and animations for users who prefer reduced motion.
 
-### 5.2 Anatomy Map — `css/anatomy.css`
+## 5.2 Theme Switching
+
+FATaGYM supports two interface themes: **dark** and **light**. The theme system allows users to view the application with different colour schemes while keeping the same HTML structure and interface components.
+
+### Theme Initialization
+
+The application determines which theme to use when the page loads. An initialization script runs inside an immediately invoked function expression (IIFE) and selects the theme according to the following priority:
+
+1. **Saved preference:** The script first checks the browser's LocalStorage for a value stored under the key `fatagym-theme`. If a saved value exists, it is used as the selected theme.
+2. **System preference:** If no saved preference is available, the script checks the user's operating system or browser preference using `window.matchMedia('(prefers-color-scheme: light)')`. If the system prefers light mode, the application uses the light theme; otherwise, it uses the dark theme.
+3. **Fallback:** The initialization code uses a `try...catch` block. If an error occurs while accessing LocalStorage or checking the system preference, the application falls back to the dark theme.
+
+After determining the theme, the script applies it by setting the `data-theme` attribute on the root HTML element (`document.documentElement`). This makes the selected theme available to the CSS stylesheets.
+
+### CSS Theme Configuration
+
+The theme colours are defined using CSS custom properties. The default values in `:root` represent the dark theme, while the `:root[data-theme="light"]` selector overrides these values when the light theme is active.
+
+The light theme uses the following colour values:
+
+| CSS variable   | Value     | Purpose                              |
+| -------------- | --------- | ------------------------------------ |
+| `--bg`         | `#F3F0E6` | Main page background                 |
+| `--surface`    | `#FFFCF5` | Primary surface colour               |
+| `--surface-2`  | `#E8E9DC` | Secondary surface colour             |
+| `--line`       | `#C9CDBB` | Borders and separators               |
+| `--text`       | `#30382F` | Main text colour                     |
+| `--muted`      | `#626B5D` | Secondary text colour                |
+| `--accent`     | `#388646` | Accent colour                        |
+| `--accent-ink` | `#FFFFFF` | Text displayed on accent backgrounds |
+| `--danger`     | `#A94438` | Error and destructive-action colour  |
+
+The `color-scheme: light` declaration informs the browser that the light theme is active and allows browser-controlled interface elements, such as form controls, to use an appropriate light appearance.
+
+Using CSS custom properties allows the same components to adapt to both themes without duplicating their styles. When the `data-theme` attribute changes, elements that use these variables automatically receive the corresponding colours.
+
+### HTML Theme Control
+
+The theme control is defined in `index.html` as a button:
+
+```html
+<button id="theme-toggle" class="theme-toggle" type="button"></button>
+```
+
+- `id="theme-toggle"` identifies the button for JavaScript interaction.
+- `class="theme-toggle"` provides a CSS selector for styling the control.
+- `type="button"` ensures that the button does not submit a form when placed inside one.
+
+The initialization script sets the initial theme when the page loads. The button is provided as the interface control for changing the theme; its click behaviour is handled separately in JavaScript.
+
+### Theme Persistence and System Preference
+
+The application uses LocalStorage to retrieve a previously saved theme preference. This allows the initialization script to restore the saved choice on subsequent page loads.
+
+When no saved preference is available, the application uses the system colour preference as the initial setting. If the initialization process fails, the dark theme is applied as a fallback to ensure that the page still receives a defined colour scheme.
+
+### 5.3 Anatomy Map — `css/anatomy.css`
 
 The anatomy stylesheet controls the SVG map layout and muscle interaction states.
 
@@ -230,7 +286,7 @@ The `.muscle` class keeps muscle regions transparent by default, enables pointer
 - On devices supporting hover, a muscle region is highlighted in the accent colour with `0.3` opacity.
 - The `.muscle.selected` class applies a stronger highlight with `0.5` opacity to indicate the selected muscle.
 
-### 5.3 Responsive Layout — `css/responsive.css`
+### 5.4 Responsive Layout — `css/responsive.css`
 
 The responsive stylesheet adapts the application layout to different screen sizes.
 
