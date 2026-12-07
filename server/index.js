@@ -6,6 +6,29 @@ const usersRouter = require("./routes/users");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+
+// The page itself is served on port 8000 (python -m http.server), so the browser
+// needs permission to call this API from there (CORS). Only these addresses are allowed.
+const ALLOWED_ORIGINS = ["http://localhost:8000", "http://127.0.0.1:8000"];
+
+app.use(function (req, res, next) {
+  const origin = req.headers.origin;
+
+  if (ALLOWED_ORIGINS.includes(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  }
+
+  // The browser asks first with OPTIONS before a POST with JSON.
+  if (req.method === "OPTIONS") {
+    return res.sendStatus(204);
+  }
+
+  next();
+});
+
 // Lets the routes read JSON request bodies, for example POST /api/register.
 app.use(express.json());
 
