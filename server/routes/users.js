@@ -84,4 +84,32 @@ router.post("/register", async function (req, res, next) {
   }
 });
 
+router.post("/login", async function (req, res, next) {
+  try {
+    const body = req.body || {};
+    const username = typeof body.username === "string" ? body.username.trim() : "";
+    const password = typeof body.password === "string" ? body.password : "";
+
+    if (!username || !password) {
+      return res.status(400).json({ error: "Enter your user name and password." });
+    }
+
+    const users = await readUsers();
+    const user = findUser(users, username);
+
+    // The same message for an unknown user and a wrong password, so the answer
+    // does not tell which user names exist.
+    if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+      return res.status(401).json({ error: "Wrong user name or password." });
+    }
+
+    user.token = createToken();
+    await writeUsers(users);
+
+    res.json({ username: user.username, token: user.token });
+  } catch (error) {
+    next(error);
+  }
+});
+
 module.exports = router;
