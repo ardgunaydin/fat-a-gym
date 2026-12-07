@@ -62,9 +62,19 @@ npm start
 
 `npm install` is needed only the first time, or after a new package is added. The server runs on port 3000; open http://localhost:3000/api/health to check it. The answer is `{"status":"ok"}`. Stop the server with Ctrl+C.
 
-| Route | Method | Answer |
-|---|---|---|
-| `/api/health` | GET | `{ "status": "ok" }` when the server is running |
+| Route | Method | Body | Answer |
+|---|---|---|---|
+| `/api/health` | GET | — | `{ "status": "ok" }` when the server is running |
+| `/api/register` | POST | `{ "username", "password" }` | `201` with `{ "username", "token" }`; `400` for an invalid user name or a password shorter than 6 characters; `409` when the user name is taken |
+| `/api/login` | POST | `{ "username", "password" }` | `200` with `{ "username", "token" }`; `401` for a wrong user name or password |
+
+Passwords are hashed with bcrypt (the `bcryptjs` package) and are never stored as plain text. Users are kept in `server/data/users.json`; this file holds password hashes and tokens, so it is not committed. A new token is created at every login.
+
+The page itself is served on port 8000 (`python -m http.server 8000`), so the server allows requests from `http://localhost:8000` and `http://127.0.0.1:8000` (CORS). For example, from the browser console on that page:
+
+```js
+fetch("http://localhost:3000/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: "testuser", password: "secret123" }) }).then(r => r.json())
+```
 
 Data files are kept in `server/data/`. The `node_modules/` folder is created by `npm install` and is not committed.
 
@@ -88,6 +98,7 @@ Data files are kept in `server/data/`. The `node_modules/` folder is created by 
     │   └── anatomy/
     ├── server/
     │   ├── index.js
+    │   ├── routes/
     │   ├── package.json
     │   └── data/
     └── docs/
