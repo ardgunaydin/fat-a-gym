@@ -16,8 +16,16 @@ let requestedExercises = [];
 // The text that is in the search box right now, in small letters.
 let searchTerm = "";
 
-// Only one rest timer runs at a time, so its id is kept here.
+// Only one rest timer runs at a time, so its id and its remaining time are kept here.
 let restTimerId = null;
+let restRemainingSeconds = 0;
+
+// The full rest time of the open exercise, used to draw the green ring.
+let restTotalSeconds = 0;
+
+// The display that shows the running rest. It changes when another exercise is
+// opened, so a running rest keeps counting on the new detail panel.
+let restDisplay = null;
 
 // The favorite exercises are kept in the browser under our own key,
 // so the saved workout of the workout builder is not touched.
@@ -188,25 +196,57 @@ function formatRestTime(totalSeconds) {
   return minutes + ":" + String(seconds).padStart(2, "0");
 }
 
-// Counts the rest time of one exercise down to zero, one second at a time.
-function startRestCountdown(restSeconds, display) {
-  clearInterval(restTimerId);
+// Shrinks the green ring with the remaining time: the CSS reads --rest-progress
+// in its conic-gradient, so 100% is a full ring and 0% an empty one.
+function updateRestProgress(display) {
+  let percent = 0;
 
-  let remainingSeconds = restSeconds;
-  display.textContent = formatRestTime(remainingSeconds);
+  if (restTotalSeconds > 0) {
+    percent = (restRemainingSeconds / restTotalSeconds) * 100;
+  }
+
+  display.style.setProperty("--rest-progress", Math.max(0, percent) + "%");
+}
+
+// Counts the remaining rest time down to zero, one second at a time.
+function runRestCountdown(display) {
+  // Only one countdown may run, so an older one is removed first.
+  clearInterval(restTimerId);
+  restDisplay = display;
 
   restTimerId = setInterval(function () {
-    remainingSeconds = remainingSeconds - 1;
-    display.textContent = formatRestTime(remainingSeconds);
+    restRemainingSeconds = restRemainingSeconds - 1;
+    restDisplay.textContent = formatRestTime(restRemainingSeconds);
+    updateRestProgress(restDisplay);
 
-    if (remainingSeconds <= 0) {
-      clearInterval(restTimerId);
-      restTimerId = null;
+    if (restRemainingSeconds <= 0) {
+      stopRestCountdown();
+      restDisplay.textContent = "Rest finished";
     }
   }, 1000);
 }
 
-// Builds the rest timer of one exercise: a start button and the remaining time.
+// Tells whether a rest is counting down right now.
+function isRestRunning() {
+  return restTimerId !== null;
+}
+
+// Stops the countdown but keeps the remaining time on the display.
+function stopRestCountdown() {
+  clearInterval(restTimerId);
+  restTimerId = null;
+}
+
+// Puts the rest time back to the full value of the exercise and shows it.
+function resetRestCountdown(restSeconds, display) {
+  stopRestCountdown();
+  restTotalSeconds = restSeconds;
+  restRemainingSeconds = restSeconds;
+  display.textContent = formatRestTime(restSeconds);
+  updateRestProgress(display);
+}
+
+// Builds the rest timer of one exercise: the start, pause and reset buttons and the remaining time.
 function createRestTimer(exercise) {
   if (!exercise.rest) {
     return null;
@@ -217,17 +257,51 @@ function createRestTimer(exercise) {
 
   const display = document.createElement("span");
   display.className = "rest-timer-time";
-  display.textContent = formatRestTime(exercise.rest);
+
+  // A running rest keeps counting when another exercise is opened; its remaining
+  // time moves to the new panel. Without a running rest, the new rest time is shown.
+  if (isRestRunning()) {
+    restDisplay = display;
+    display.textContent = formatRestTime(restRemainingSeconds);
+    updateRestProgress(display);
+  } else {
+    resetRestCountdown(exercise.rest, display);
+  }
 
   const startButton = document.createElement("button");
   startButton.className = "rest-timer-button";
   startButton.textContent = "Start rest";
 
+  const pauseButton = document.createElement("button");
+  pauseButton.className = "rest-timer-button";
+  pauseButton.textContent = "Pause";
+
+  const resetButton = document.createElement("button");
+  resetButton.className = "rest-timer-button";
+  resetButton.textContent = "Reset";
+
   startButton.addEventListener("click", function () {
-    startRestCountdown(exercise.rest, display);
+    // After a finished rest the start button begins a new full rest.
+    if (restRemainingSeconds <= 0) {
+      restRemainingSeconds = exercise.rest;
+      display.textContent = formatRestTime(restRemainingSeconds);
+      updateRestProgress(display);
+    }
+
+    runRestCountdown(display);
+  });
+
+  pauseButton.addEventListener("click", function () {
+    stopRestCountdown();
+  });
+
+  resetButton.addEventListener("click", function () {
+    resetRestCountdown(exercise.rest, display);
   });
 
   container.appendChild(startButton);
+  container.appendChild(pauseButton);
+  container.appendChild(resetButton);
   container.appendChild(display);
 
   return container;

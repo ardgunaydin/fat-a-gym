@@ -4,10 +4,31 @@
 
     view.innerHTML = `
         <svg viewBox="0 0 480 837" xmlns="http://www.w3.org/2000/svg">
+        <style>
+    #anatomy-view svg[data-view="front"] .muscle[data-intensity]:not([data-intensity="0"]) {
+        fill: var(--heatmap-color);
+        fill-opacity: 0.45;
+    }
+    #anatomy-view svg[data-view="front"] .muscle[data-intensity]:not([data-intensity="0"]):hover,
+    #anatomy-view svg[data-view="front"] .muscle[data-intensity]:not([data-intensity="0"]).selected {
+        fill-opacity: 0.65;
+    }
+        </style>
             <image href="assets/anatomy/body.webp" x="0" y="0" width="960" height="837"/>
 
-                        <polygon class="muscle" data-muscle="shoulders" points="158,153 146,158 134,172 127,195 124,225 119,255 127,262 142,240 152,218 158,195"/>
-            <polygon class="muscle" data-muscle="shoulders" points="325,153 337,158 349,172 356,195 359,225 364,255 356,262 341,240 331,218 325,195"/>
+                        <path class="muscle" data-muscle="shoulders"
+                             d="M158,153
+                            C130,168 115,194 127,233
+                            Q135,222 142,213
+                            C148,186 177,173 208,166
+                            Q183,151 158,153 Z"/>
+
+                        <path class="muscle" data-muscle="shoulders"
+                            d="M325,153
+                             C353,168 368,194 356,233
+                             Q348,222 341,213
+                             C335,186 306,173 275,166
+                             Q300,151 325,153 Z"/>
 
             <polygon class="muscle" data-muscle="chest" points="233,168 200,163 173,173 158,192 158,225 160,245 180,257 203,265 233,264"/>
             <polygon class="muscle" data-muscle="chest" points="250,168 283,163 310,173 325,192 325,225 323,245 303,257 280,265 250,264"/>
@@ -37,4 +58,28 @@
             detail: { muscle: muscle.dataset.muscle }
         }));
     });
+    const frontSvg = view.querySelector('svg');
+    frontSvg.dataset.view = 'front';
+
+    function updateFrontHeatmap(stats = {}) {
+        frontSvg.querySelectorAll('.muscle[data-muscle]').forEach((region) => {
+            const muscle = region.dataset.muscle;
+            const count = stats[muscle]?.count || 0;
+            const intensity = Math.min(count, 3);
+            region.dataset.intensity = String(intensity);
+            region.dataset.count = String(count);
+            // Use the same theme colours as the legend in anatomy-view.js.
+            region.style.setProperty('--heatmap-color', intensity ? `var(--heat-${intensity})` : 'transparent');
+
+            let tooltip = region.querySelector('title');
+            if (!tooltip) {
+                tooltip = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+                region.prepend(tooltip);
+            }
+            tooltip.textContent = `Muscle: ${muscle}\nExercises in history: ${count}\nIntensity: ${intensity}/3`;
+        });
+    }
+
+    updateFrontHeatmap();
+    document.addEventListener('fatagym:history-stats', (event) => updateFrontHeatmap(event.detail));
 })();

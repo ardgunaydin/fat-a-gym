@@ -49,6 +49,29 @@
 
   root.insertBefore(bar, frontSvg);
 
+  /* ---------- heatmap colour legend (NFR-07) ---------- */
+
+  // Four steps for data-intensity 0-3. The colours are not written here: they are the CSS variables
+  // --heat-1 ... --heat-3 below, so the legend and the painted regions always use the same colours.
+  const LEGEND_STEPS = ['Not trained', 'Trained a little', 'Trained regularly', 'Trained often'];
+
+  const legend = document.createElement('div');
+  legend.className = 'heat-legend';
+  legend.setAttribute('role', 'group');
+  legend.setAttribute('aria-label', 'Heatmap colour legend: from not trained to trained often');
+  legend.innerHTML =
+    '<span class="heat-legend__end" aria-hidden="true">' + LEGEND_STEPS[0] + '</span>' +
+    '<ol class="heat-legend__scale">' +
+    LEGEND_STEPS.map((label, step) =>
+      '<li class="heat-legend__step" data-step="' + step + '">' +
+      '<span class="heat-legend__swatch" aria-hidden="true"></span>' +
+      '<span class="heat-legend__name">' + label + '</span></li>'
+    ).join('') +
+    '</ol>' +
+    '<span class="heat-legend__end" aria-hidden="true">' + LEGEND_STEPS[3] + '</span>';
+
+  root.insertBefore(legend, frontSvg);
+
   function showView(view) {
     hideTooltip();
     frontSvg.style.display = view === 'front' ? '' : 'none';
@@ -123,6 +146,12 @@
   }
   const style = document.createElement('style');
   style.textContent = `
+    /* #anatomy-view is a row flex container (css/anatomy.css). With the Front/Back bar inside it,
+       the bar and the map shared one row and the map shrank to about 90px on a phone. Stacking
+       them puts the bar above the map and gives the map its full width again. */
+    #anatomy-view {
+      flex-direction: column;
+    }
     .view-switch {
       display: flex;
       justify-content: center;
@@ -160,6 +189,68 @@
     }
     .muscle-tooltip[hidden] {
       display: none;
+    }
+
+    /* Heatmap colours. Dark theme: the values js/anatomy.js paints. Light theme: step 1 and 2 are
+       darker, because #facc15 and #f97316 are below 3:1 on the light page (docs/sprint-4/). */
+    :root {
+      --heat-1: #facc15;
+      --heat-2: #f97316;
+      --heat-3: #ef4444;
+    }
+    :root[data-theme="light"] {
+      --heat-1: #a67c00;
+      --heat-2: #c2570c;
+    }
+    /* js/anatomy.js sets --heatmap-color on every region; !important lets these theme values win
+       without editing that file. */
+    #anatomy-view .muscle[data-intensity="1"] { --heatmap-color: var(--heat-1) !important; }
+    #anatomy-view .muscle[data-intensity="2"] { --heatmap-color: var(--heat-2) !important; }
+    #anatomy-view .muscle[data-intensity="3"] { --heatmap-color: var(--heat-3) !important; }
+
+    .heat-legend {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-1, 0.5rem);
+      margin-bottom: var(--space-2, 1rem);
+      color: var(--muted, #9aa6b5);
+      font-size: var(--text-sm, 0.875rem);
+    }
+    .heat-legend__scale {
+      display: flex;
+      gap: 4px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .heat-legend__step {
+      position: relative;
+    }
+    .heat-legend__swatch {
+      display: block;
+      width: 2rem;
+      height: 1rem;
+      border-radius: 3px;
+    }
+    .heat-legend__step[data-step="0"] .heat-legend__swatch {
+      background: transparent;
+      border: 2px solid var(--muted, #9aa6b5);
+    }
+    .heat-legend__step[data-step="1"] .heat-legend__swatch { background: var(--heat-1); }
+    .heat-legend__step[data-step="2"] .heat-legend__swatch { background: var(--heat-2); }
+    .heat-legend__step[data-step="3"] .heat-legend__swatch { background: var(--heat-3); }
+    .heat-legend__name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    @media (max-width: 420px) {
+      .heat-legend__swatch { width: 1.5rem; }
+      .heat-legend { font-size: 0.75rem; }
     }`;
   document.head.appendChild(style);
 

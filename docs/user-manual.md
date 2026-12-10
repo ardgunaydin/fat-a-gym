@@ -10,6 +10,18 @@
 
 ![FATaGYM main page showing the introduction and interactive body map with Front and Back view buttons](images/user-manual/main-page.png)
 
+### Switching between front and back view
+
+1. The body map opens on the **front** view. The **Front** button is filled with the accent colour, so you can see which view is on the screen.
+2. Select **Back** to turn the body around. The back muscles appear: back, glutes, legs, shoulders and triceps.
+3. Select **Front** to return to the front view. The map always keeps the view you chose until you change it.
+4. In both views, click a muscle to see its exercises. If you select a muscle on one side, the same muscle is marked on the other side too, so it is still marked when you turn the body.
+5. Under the **Front** and **Back** buttons, a small colour scale shows what the colours of the muscles mean, from **Not trained** to **Trained often**.
+
+![The back view of the body map on a phone with the Back button pressed and the back muscle selected](images/user-manual/back-view-phone.jpeg)
+
+![The front view of the body map on a phone with the Front button pressed and the chest selected](images/user-manual/front-view-phone.jpeg)
+
 ## Filtering exercises
 
 1. Select a muscle on the body map to display its exercises.
@@ -62,6 +74,53 @@ The available equipment options depend on the selected muscle group. If no exerc
 
 ![Exercise details panel with the Remove from favorites button and the favorite star in the exercise list](images/user-manual/remove-from-favourites.png)
 
+### Using the rest timer
+
+1. Open an exercise in the list. Under the steps you see the rest time of that exercise, for example **Rest: 90 seconds**, with the buttons **Start rest**, **Pause** and **Reset**.
+2. Select **Start rest** when your set is finished. The time counts down, for example from 1:30.
+3. Select **Pause** to stop the countdown. The remaining time stays on screen, and **Start rest** continues from there.
+4. Select **Reset** to go back to the full rest time of the exercise.
+5. When the time reaches zero, the display shows **Rest finished**. The next **Start rest** begins a new rest.
+
+![Exercise details panel with the rest time and the Start rest, Pause and Reset buttons](images/user-manual/rest-timer.png)
+
+![Rest timer showing Rest finished when the countdown reaches zero](images/user-manual/rest-finished.png)
+
+### Seeing your workout history
+
+1. Build your workout in **My Workout**, then select **Finish Workout** in the history section below it.
+2. The finished workout is added to **Workout History** with its date, its time and the names of its exercises, and **My Workout** is emptied for the next session.
+3. The newest workout is at the top of the list.
+4. Your history is stored in this browser, so it is still there after you refresh the page.
+5. Before you finish your first workout the section shows **No finished workouts yet.**
+
+![My Workout with two exercises and the Finish Workout button in the workout history section](images/user-manual/finish-workout.png)
+
+![Workout History with three finished workouts, the newest one at the top, and My Workout empty again](images/user-manual/workout-history.png)
+
+### Clearing your workout history
+
+1. The **Clear History** button appears next to Finish Workout as soon as you have at least one finished workout.
+2. Select it, and the section asks **Delete all finished workouts? This cannot be undone.**
+3. Select **Cancel** to keep everything, or **Yes, clear** to delete the whole history.
+4. After clearing, the history shows **No finished workouts yet.** again and the statistics are emptied with it.
+
+![The workout history asking Delete all finished workouts with the Yes, clear and Cancel
+buttons](images/user-manual/clear-history.png)
+
+### Seeing your statistics
+
+1. **Workout Statistics** is under Workout History and is filled from your finished workouts.
+2. **Workouts finished in total** counts every workout you have finished.
+3. **Days trained in the last 7 days** shows for example **2 of 7**. Select the row to open the list of those days.
+4. **Muscle you train the most** counts the muscle groups of your saved exercises. When two muscles have the same
+count, both names are shown.
+5. The numbers change as soon as you finish a workout, without reloading the page.
+6. Before your first workout the panel shows **Finish a workout to see your statistics.**
+
+![Workout Statistics showing three finished workouts, two of the last seven days and Legs as the most trained
+muscle](images/user-manual/workout-statistics.png)
+
 ### When a muscle group has no exercises
 
 If the selected muscle group has no exercise data yet, the list shows the message **No exercises for this muscle yet.** If a search or a filter has no match, the list shows **No exercises match these filters.** The page keeps working, so you can select another muscle or clear the search box.
@@ -71,3 +130,27 @@ yet](images/user-manual/no-exercises.png)
 
 ![Exercise list with the search text zzz and the message No exercises match these
 filters](images/user-manual/no-search-match.png)
+## Opening the app and selecting a muscle
+
+### Opening the app
+1. Open the project folder in Visual Studio Code.
+2. Right-click `index.html` and choose **Open with Live Server**. The app opens in the browser at `http://127.0.0.1:5500/index.html`.
+3. Do not open `index.html` by double-clicking it, because then the exercise data cannot be loaded.
+
+### Finding the body map
+On the home page, press the green **Start training** button. The page moves down to the body map. The filters and the exercise list are next to the map.
+
+### Selecting a muscle
+1. Use the **Front** and **Back** buttons next to the picture to turn the body.
+2. Click the muscle you want to train: chest, shoulders, biceps, abs or legs. Both sides of the body work in the same way.
+3. The muscle you clicked turns green. If you click another muscle, the first one goes back to its normal colour.
+4. The exercises for this muscle appear in the list next to the map. Click an exercise to see its photos and steps.
+
+![The shoulders selected on the muscle map and the list of five shoulder exercises](images/select-muscle.png)
+
+*Figure: the shoulders are selected and the exercise list shows five exercises.*
+
+### Good to know
+- If you click an empty place next to the body, nothing changes.
+- The filters (difficulty, equipment, place) change which exercises are shown for the selected muscle. Use **Clear filters** to see all of them again.
+- If the list says "No exercises for this muscle yet.", there is no exercise data for that muscle at the moment.

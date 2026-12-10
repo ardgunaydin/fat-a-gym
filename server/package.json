@@ -1,0 +1,14 @@
+{
+  "name": "fatagym-server",
+  "version": "1.0.0",
+  "description": "Backend server for the FATaGYM team project",
+  "main": "index.js",
+  "private": true,
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "express": "^5.3.0"
+  }
+}

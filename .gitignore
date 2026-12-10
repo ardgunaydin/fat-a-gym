@@ -1,0 +1,6 @@
+# Node.js dependencies of the server (created by npm install)
+node_modules/
+npm-debug.log*
+
+# User accounts with password hashes and tokens (created by the server)
+server/data/users.json
