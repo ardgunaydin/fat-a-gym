@@ -1,36 +1,96 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FATaGYM</title>
 
   <script>
-  (function () {
-    try {
-      const savedTheme = localStorage.getItem('fatagym-theme');
-      const theme = savedTheme ||
-        (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    (function () {
+      try {
+        const savedTheme = localStorage.getItem('fatagym-theme');
+        const theme = savedTheme ||
+          (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
 
-      document.documentElement.setAttribute('data-theme', theme);
-    } catch (e) {
-      document.documentElement.setAttribute('data-theme', 'dark');
-    }
-  })();
-</script>
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
 
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/anatomy.css">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
+
 <body>
 
   <header class="site-header">
     <h1 class="site-title">FAT<span>a</span>GYM</h1>
-    <button id="theme-toggle" class="theme-toggle" type="button"></button>
-  </header>
 
+    <div class="header-controls">
+      <div id="auth-buttons">
+        <button id="show-login" class="button" type="button">Login</button>
+        <button id="show-register" class="button" type="button">Register</button>
+      </div>
+
+      <div id="user-info" hidden>
+        <div class="user-profile">
+          <span id="user-avatar" class="user-avatar"></span>
+          <div class="user-details">
+            <span class="user-label">Logged in as</span>
+            <span id="username-display"></span>
+          </div>
+        </div>
+
+        <button id="logout-button" class="button" type="button">Logout</button>
+      </div>
+
+      <button id="theme-toggle" class="theme-toggle" type="button"></button>
+    </div>
+  </header>
+  <section id="auth-section" class="auth-overlay" hidden>
+    <div class="auth-dialog">
+
+      <button id="close-auth" class="auth-close" type="button"
+        aria-label="Close authentication window">×</button>
+
+      <form id="login-form" class="auth-form" hidden>
+        <h2>Login</h2>
+
+        <label for="login-username">Username</label>
+        <input id="login-username" name="username" type="text"
+          autocomplete="username" required>
+
+        <label for="login-password">Password</label>
+        <input id="login-password" name="password" type="password"
+          autocomplete="current-password" required>
+
+        <button class="button" type="submit">Login</button>
+        <p id="login-message" role="status" aria-live="polite"></p>
+      </form>
+
+      <form id="register-form" class="auth-form" hidden>
+        <h2>Create an account</h2>
+
+        <label for="register-username">Username</label>
+        <input id="register-username" name="username" type="text"
+          minlength="3" maxlength="30" autocomplete="username" required>
+
+        <label for="register-password">Password</label>
+        <input id="register-password" name="password" type="password"
+          minlength="6" autocomplete="new-password" required>
+
+        <button class="button" type="submit">Register</button>
+        <p id="register-message" role="status" aria-live="polite"></p>
+      </form>
+
+    </div>
+  </section>
   <section class="hero">
     <h2>Your workout, your way</h2>
     <p>Pick a muscle, see the exercises, build your workout.</p>
@@ -44,7 +104,7 @@
     <section id="filter-panel" aria-label="Filters"></section>
 
     <section id="exercise-list" aria-label="Exercises"></section>
-      
+
     <section id="exercise-detail" aria-label="Exercise details"></section>
 
     <section id="workout-list" aria-label="My workout"></section>
@@ -60,5 +120,7 @@
   <script src="js/recommendations.js" defer></script>
   <script src="js/statistics.js" defer></script>
   <script src="js/main.js" defer></script>
+  <script src="js/auth.js" defer></script>
+
 </body>
 </html>
