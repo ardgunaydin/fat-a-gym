@@ -221,8 +221,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
   renderWorkoutStatistics(section);
 
-  // js/history.js announces both events, so the numbers update without a reload.
-  ["workoutFinished", "historyCleared"].forEach(function (eventName) {
+  // js/history.js announces these three, so the numbers update without a reload:
+  // a finished workout, a cleared history and the list that arrives from the server.
+  ["workoutFinished", "historyCleared", "historyLoaded"].forEach(function (eventName) {
     document.addEventListener(eventName, function () {
       renderWorkoutStatistics(section);
     });
