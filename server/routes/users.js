@@ -112,4 +112,18 @@ router.post("/login", async function (req, res, next) {
   }
 });
 
+// Finds the user who owns a token. Other routes, for example /api/workouts,
+// use it to know who is logged in. Returns null when the token is unknown.
+async function findUserByToken(token) {
+  if (typeof token !== "string" || token === "") {
+    return null;
+  }
+
+  const users = await readUsers();
+  return users.find(function (user) {
+    return user.token === token;
+  }) || null;
+}
+
 module.exports = router;
+module.exports.findUserByToken = findUserByToken;
