@@ -1,0 +1,42 @@
+# Keyboard access to the map (NFR-07)
+
+**Sprint 4, week 2 · Hassan Maaz · `js/anatomy-view.js`**
+
+## What was added
+
+- Every muscle region of the front and the back map can be reached with **Tab** and selected with **Enter** or **Space**, the same as a click.
+- Each region has `tabindex="0"`, `role="button"`, an `aria-label` such as "Legs, back view", and `aria-pressed` for the selected muscle.
+- A visible focus ring on the focused region: 3 px dark blue (`#0b1f4d`) with a white glow.
+- `index.html`, `css/style.css`, `css/anatomy.css` and `js/anatomy.js` are not edited.
+
+## Test (Chromium, keyboard events, both themes)
+
+| Check | Result |
+|---|---|
+| Tab goes through all front regions in order: shoulders ×2, chest ×2, biceps ×2, abs, legs ×4 | Pass (11 stops) |
+| After the last region Tab leaves the map | Pass |
+| The back map is Tab-able after pressing **Back**: back, glutes, legs, shoulders ×2, triceps ×2 | Pass (7 stops) |
+| Enter on a focused region sends `muscleSelected` with the right muscle and the exercise list loads | Pass |
+| Space does the same and the page does **not** scroll | Pass (scroll change 0 px) |
+| Only one region is `aria-pressed="true"` and it is the selected one | Pass |
+| The hidden map is not in the Tab order | Pass |
+| No errors in the browser console | Pass |
+| The focus ring is visible on the focused region, light theme and dark theme, front and back | Pass (looked at the screenshots) |
+
+## Focus ring contrast
+
+WCAG relative luminance, ratio of `#0b1f4d` to the colour below it. The limit used is 3:1 (WCAG 2.2, 1.4.11), the same as in `heatmap-legend-contrast-hassan.md`.
+
+| Behind the ring | Colour | Ratio | 3:1 |
+|---|---|---|---|
+| Body picture, light grey skin area | `#dbd5c7` | 10.90 | Pass |
+| Body picture, typical muscle red | `#f08a78` | 6.54 | Pass |
+| Light theme panel `--surface` | `#FFFCF5` | 15.56 | Pass |
+| Dark theme panel `--surface` | `#171d25` | 1.06 | Not by itself; the white glow around the ring is what shows there |
+
+The regions lie on the body picture, which is the same in both themes, so the ring is measured against the picture. A region only reaches the dark panel at its very edge, and there the white glow separates the line from the background.
+
+## Not covered
+
+- Tested with keyboard events in Chromium, not with a screen reader and not on a physical keyboard in Firefox and Safari.
+- The two shoulders (and the other pairs) are two Tab stops with the same name. One Tab stop per muscle would be shorter, but then the ring would show on one of the two shapes only.
