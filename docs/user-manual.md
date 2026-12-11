@@ -16,7 +16,13 @@
 2. Select **Back** to turn the body around. The back muscles appear: back, glutes, legs, shoulders and triceps.
 3. Select **Front** to return to the front view. The map always keeps the view you chose until you change it.
 4. In both views, click a muscle to see its exercises. If you select a muscle on one side, the same muscle is marked on the other side too, so it is still marked when you turn the body.
-5. Under the **Front** and **Back** buttons, a small colour scale shows what the colours of the muscles mean, from **Not trained** to **Trained often**.
+5. Under the **Front** and **Back** buttons, a small colour scale shows what the colours of the muscles mean, from **Not trained** to **Trained often**. After you finish workouts, both the front and the back view are coloured, and a muscle has the same colour in both views.
+
+#### Using the body map with the keyboard
+
+1. Press **Tab** until a muscle on the map has a dark blue outline. That is the muscle you are on. Use **Shift + Tab** to go back.
+2. Press **Enter** or **Space** to select the muscle. This works exactly like a click, and the exercises appear in the list.
+3. To change the view, Tab to the **Front** or **Back** button and press **Enter** or **Space**. The muscles of the other view can then be reached with Tab.
 
 ![The back view of the body map on a phone with the Back button pressed and the back muscle selected](images/user-manual/back-view-phone.jpeg)
 
