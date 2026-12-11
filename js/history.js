@@ -1,12 +1,22 @@
-// Workout history (FR-10, first part): finished workouts are kept in LocalStorage.
+// Workout history (FR-10): a logged-in user keeps the workouts on the server,
+// everyone else keeps them in LocalStorage.
 const HISTORY_STORAGE_KEY = "fat-a-gym-history";
+const TOKEN_STORAGE_KEY = "fatagym-token";
+const HISTORY_API_URL = "http://localhost:3000/api/workouts";
+
+// The workouts of the logged-in user; null while nobody is logged in.
+let serverHistory = null;
 
 // The history grows with every workout, so only the newest ones are shown at first
 // and the rest are opened with a button. Nothing is deleted.
 const HISTORY_PAGE_SIZE = 5;
 let visibleWorkoutCount = HISTORY_PAGE_SIZE;
 
-function getWorkoutHistory() {
+function getAuthToken() {
+  return localStorage.getItem(TOKEN_STORAGE_KEY) || "";
+}
+
+function getLocalHistory() {
   const savedHistory = localStorage.getItem(HISTORY_STORAGE_KEY);
 
   if (!savedHistory) {
@@ -20,6 +30,72 @@ function getWorkoutHistory() {
     console.error("Could not read the workout history:", error);
     return [];
   }
+}
+
+function saveLocalHistory(history) {
+  localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history));
+}
+
+// The finished workouts, newest first: from the account when the user is logged in.
+function getWorkoutHistory() {
+  if (getAuthToken() && serverHistory) {
+    return serverHistory;
+  }
+
+  return getLocalHistory();
+}
+
+// Sends one workout to the server; if that fails it is saved in the browser instead.
+async function postWorkoutToServer(entry, token) {
+  try {
+    const response = await fetch(HISTORY_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+      body: JSON.stringify(entry)
+    });
+
+    if (!response.ok) {
+      throw new Error("The server answered " + response.status);
+    }
+  } catch (error) {
+    console.error("Could not save the workout on the server:", error);
+
+    const history = getLocalHistory();
+    history.unshift(entry);
+    saveLocalHistory(history);
+  }
+}
+
+// Reads the workouts of the account, so another browser shows them after a login.
+async function loadHistoryFromServer(container) {
+  const token = getAuthToken();
+
+  if (!token) {
+    serverHistory = null;
+    return;
+  }
+
+  try {
+    const response = await fetch(HISTORY_API_URL, {
+      headers: { "Authorization": "Bearer " + token }
+    });
+
+    if (!response.ok) {
+      throw new Error("The server answered " + response.status);
+    }
+
+    const workouts = await response.json();
+    serverHistory = Array.isArray(workouts) ? workouts : [];
+  } catch (error) {
+    // The browser copy stays on the screen.
+    console.error("Could not read the workout history from the server:", error);
+    return;
+  }
+
+  visibleWorkoutCount = HISTORY_PAGE_SIZE;
+  renderWorkoutHistory(container);
+  // The statistics panel reads the same list.
+  document.dispatchEvent(new CustomEvent("historyLoaded"));
 }
 
 // Adds one finished workout to the top of the history, so the newest one comes first.
@@ -39,9 +115,20 @@ function addWorkoutToHistory(workout) {
     })
   };
 
-  const history = getWorkoutHistory();
+  const token = getAuthToken();
+
+  if (token) {
+    const history = serverHistory || [];
+    history.unshift(entry);
+    serverHistory = history;
+    postWorkoutToServer(entry, token);
+
+    return history;
+  }
+
+  const history = getLocalHistory();
   history.unshift(entry);
-  localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history));
+  saveLocalHistory(history);
 
   return history;
 }
@@ -169,8 +256,10 @@ function renderWorkoutHistory(container) {
     return;
   }
 
-  // The button only appears when there is something to clear.
-  buttons.appendChild(createClearHistoryButton(container));
+  // Only the browser copy can be cleared, so the button is hidden for a logged-in user.
+  if (!getAuthToken()) {
+    buttons.appendChild(createClearHistoryButton(container));
+  }
 
   const shownWorkouts = history.slice(0, visibleWorkoutCount);
   const list = document.createElement("ul");
@@ -243,6 +332,34 @@ function createHistorySection() {
   return section;
 }
 
+// js/auth.js saves the token when the server answers, so the history waits a second
+// after the login form is sent and then reads the workouts of the account.
+function watchLogInAndOut(container) {
+  document.addEventListener("submit", function (event) {
+    if (event.target.id === "login-form" || event.target.id === "register-form") {
+      setTimeout(function () {
+        loadHistoryFromServer(container);
+      }, 1000);
+    }
+  });
+
+  const logoutButton = document.getElementById("logout-button");
+
+  if (logoutButton) {
+    // After a logout the account list is dropped and the browser copy is shown again.
+    logoutButton.addEventListener("click", function () {
+      serverHistory = null;
+      visibleWorkoutCount = HISTORY_PAGE_SIZE;
+      renderWorkoutHistory(container);
+      document.dispatchEvent(new CustomEvent("historyLoaded"));
+    });
+  }
+}
+
 document.addEventListener("DOMContentLoaded", function () {
-  renderWorkoutHistory(createHistorySection());
+  const section = createHistorySection();
+
+  renderWorkoutHistory(section);
+  loadHistoryFromServer(section);
+  watchLogInAndOut(section);
 });
