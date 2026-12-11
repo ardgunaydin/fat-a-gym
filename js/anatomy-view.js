@@ -199,6 +199,32 @@
     region.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
   });
 
+  // Tab runs through the whole body in one line: the front regions, then the back regions. At the
+  // end of the visible map the other view is shown and its first (or last) region gets the focus,
+  // so the keyboard user does not have to find the Front/Back buttons. The first region of the
+  // front and the last region of the back are not caught, so Tab still leaves the map there and
+  // the map is never a keyboard trap.
+  root.addEventListener('keydown', (event) => {
+    if (event.key !== 'Tab' || event.ctrlKey || event.altKey || event.metaKey) return;
+    const region = event.target.closest && event.target.closest('.muscle');
+    if (!region) return;
+
+    const onFront = frontSvg.contains(region);
+    const regions = Array.from((onFront ? frontSvg : backSvg).querySelectorAll('.muscle'));
+    const other = Array.from((onFront ? backSvg : frontSvg).querySelectorAll('.muscle'));
+    if (!other.length) return;
+
+    if (!event.shiftKey && onFront && region === regions[regions.length - 1]) {
+      event.preventDefault();
+      showView('back');
+      other[0].focus();
+    } else if (event.shiftKey && !onFront && region === regions[0]) {
+      event.preventDefault();
+      showView('front');
+      other[other.length - 1].focus();
+    }
+  });
+
   // The selected state is also told to screen readers.
   document.addEventListener('muscleSelected', (event) => {
     const selected = event.detail && event.detail.muscle;
