@@ -28,6 +28,16 @@
 
 ![The front view of the body map on a phone with the Front button pressed and the chest selected](images/user-manual/front-view-phone.jpeg)
 
+## Changing the Theme
+
+FATaGYM offers two display themes: **Dark** and **Light**. To change the theme:
+
+1. Find the **theme toggle button** in the top-right corner of the page, next to the Login/Register buttons or user profile.
+2. Click the button to switch between Dark and Light themes.
+3. The application immediately updates its colours to match the selected theme.
+
+The selected theme is saved automatically in the browser and remains active after refreshing or reopening the application.
+
 ## Filtering exercises
 
 1. Select a muscle on the body map to display its exercises.
