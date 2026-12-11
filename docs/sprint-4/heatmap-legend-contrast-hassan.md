@@ -63,7 +63,9 @@ Step 0 has no fill, so the legend draws it as an outline in `--muted`.
 
 ## 4. How the corrected colours reach the map
 
-`js/anatomy.js` writes the old colour into `--heatmap-color` on every region. `js/anatomy-view.js` has one rule per step, for example `#anatomy-view .muscle[data-intensity="1"] { --heatmap-color: var(--heat-1) !important; }`. An `!important` rule in a stylesheet beats the inline value, so the map follows the theme without editing Ali's file. The Sprint 4 back-view heatmap (week 2) uses the same variables.
+The colours are defined once, as CSS variables in `js/anatomy-view.js`: `--heat-1`, `--heat-2` and `--heat-3` (the light theme has its own, darker values for steps 1 and 2). `js/anatomy.js` paints the front regions with `var(--heat-N)`, the back regions are painted from `js/anatomy-view.js` in the same way, and the legend swatches use the same variables. So the legend, the front and the back always agree, and a change of the theme changes all three.
+
+(In week 1 the corrected values were forced onto Ali's regions with an `!important` rule. Ali's file now uses the variables itself, so that rule was removed in week 2.)
 
 Checked in Chromium on 375 × 812 and 1100 × 900, both themes, front and back: the legend is visible, does not make the page wider, and the painted regions use the same colours as the legend swatches.
 
