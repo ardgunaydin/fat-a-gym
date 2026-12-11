@@ -173,17 +173,24 @@ Opening another exercise calls `resetRestCountdown()` while the panel is built, 
 
 ### Workout history
 
-A finished workout is kept in `localStorage` under the key `fat-a-gym-history`. This is a different
-key from `fat-a-gym-workout`, which holds the workout that is being built, so finishing a workout
-empties the current one without losing what was done before.
+Where a finished workout is kept depends on the login. A user who is not logged in keeps the
+history in `localStorage` under the key `fat-a-gym-history`. This is a different key from
+`fat-a-gym-workout`, which holds the workout that is being built, so finishing a workout empties
+the current one without losing what was done before. A logged-in user keeps the history on the
+server: `js/history.js` reads the token that `js/auth.js` saved under `fatagym-token` and calls
+`GET` and `POST /api/workouts` with the header `Authorization: Bearer <token>`.
+The answer of the server is held in the module while the user stays logged in, so the account list
+and the browser copy never mix: logging out drops it and the browser copy is shown again.
 
 | Function | Role |
 |---|---|
 | `getWorkoutHistory()` | Reads the saved history, and returns an empty list when nothing is saved |
 | `addWorkoutToHistory(workout)` | Adds one finished workout to the history and saves it |
 | `finishCurrentWorkout()` | Moves the current workout into the history, then clears the workout and the completed marks |
-| `createClearHistoryButton(container)` | Draws the Clear History button, which is only shown when the history is not empty |
+| `createClearHistoryButton(container)` | Draws the Clear History button, which is only shown when the history is not empty and nobody is logged in |
 | `createClearConfirmation(container)` | Replaces that button with the question and the Yes, clear / Cancel buttons |
+| `loadHistoryFromServer(container)` | Reads the workouts of the account once, redraws the section and sends `historyLoaded` |
+| `postWorkoutToServer(entry, token)` | Sends one finished workout to the API, and writes it to `localStorage` when the request fails |
 
 One entry holds the finish time, exercise names and corresponding muscle identifiers, not the whole exercise records. Older entries may have only the exercise names. The entry is added with
 `unshift()`, so the newest workout is first and the list is never sorted when it is drawn.
@@ -197,6 +204,11 @@ the browser dialog are written in the language of the browser while the applicat
 Selecting Cancel draws the section again, so nothing is deleted. Selecting Yes, clear removes the
 key from `localStorage` and sends the `historyCleared` event, so the statistics panel can redraw
 itself without a page reload.
+
+A finished workout is shown at once and sent afterwards; if the request fails it is written to
+the browser copy instead, so nothing is lost. Clear History is hidden for a logged-in user,
+because the API has no route for deleting a workout. The list draws the five newest workouts and
+`Show older workouts (n left)` adds five more; nothing is removed.
 
 ### Workout statistics
 
@@ -221,7 +233,7 @@ count both names are shown, because picking one of them would be arbitrary.
 
 The section is built in `createStatisticsSection()` and placed after the history section, so the
 shared `index.html` only gets the script line and `css/style.css` is not edited. The panel redraws
-itself on the `workoutFinished` and `historyCleared` events.
+itself on the `workoutFinished`, `historyCleared` and `historyLoaded` events.
 
 ## 4. HTML Structure — `index.html`
 
