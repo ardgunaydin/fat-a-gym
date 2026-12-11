@@ -617,11 +617,35 @@ One small box (`.muscle-tooltip`) is moved with the pointer. It shows the name f
 ### Heatmap colour legend
 A legend under the Front/Back buttons explains the heatmap colours in four steps, from "Not trained" (`data-intensity` 0) to "Trained often" (3). It is visible in both views. The colours of steps 1–3 are the CSS variables `--heat-1`, `--heat-2` and `--heat-3`, defined once in `js/anatomy-view.js`; the legend and the painted regions both use them. In the light theme steps 1 and 2 are darker than in the dark theme, because the original colours did not reach a contrast of 3:1 on the light page. The measured values are in `docs/sprint-4/heatmap-legend-contrast-hassan.md`.
 
+### Heatmap on the back view
+The back regions have the same `data-intensity` 0–3 and the same colours as the front regions.
+
+- **One counting, two painters.** `js/recommendations.js` counts the workout history once (`analyseHistory`) and sends the result in the event `fatagym:history-stats`. The detail is an object with one entry per muscle, for example `{ legs: { count: 4, last: 1796000000000 }, ... }`. `js/anatomy.js` paints the front from it. `updateBackHeatmap()` in `js/anatomy-view.js` listens to the same event and paints the back from the same numbers. The counting is called, not copied, and `js/anatomy.js` is not edited.
+- **Same rule as the front:** `intensity = min(count, 3)`. The value is written to `data-intensity`, the number of exercises to `data-count`, and the colour to `--heatmap-color` as `var(--heat-1)` ... `var(--heat-3)` (transparent for 0). The same `<title>` text as on the front shows the muscle, the count and the intensity.
+- **Painting:** the CSS rules for `svg[data-view="back"]` fill the region with `--heatmap-color` at 45 % opacity, and at 65 % on hover or when selected. They are the same numbers as the front rules in `js/anatomy.js`.
+- **Both views agree.** Both maps are painted at the same moment from one event, and a muscle has one count. The legs on the front and the legs on the back always have the same intensity, and switching Front/Back only shows or hides a map that is already painted. A muscle that exists in one view only (`glutes`, `back`, `triceps` on the back, `chest`, `biceps`, `abs` on the front) is only painted there.
+- If `js/recommendations.js` is not loaded, the event never comes and the regions stay at 0, so the map still works.
+
+### Keyboard access to the map (NFR-07)
+Every muscle region of the front and the back map can be reached and used with the keyboard.
+
+| Key | What happens |
+|---|---|
+| Tab / Shift+Tab | Moves the focus to the next / previous muscle region (front: 11 regions, back: 7). Only the map that is visible takes part. |
+| Enter or Space | Selects the focused muscle, exactly as a click does. |
+
+How it works, all in `js/anatomy-view.js`:
+
+1. Each region gets `tabindex="0"`, `role="button"`, `aria-label` (for example "Legs, back view") and `aria-pressed`. The front regions are made by `js/anatomy.js`, so the attributes are added after the map is built.
+2. One `keydown` listener on `#anatomy-view` (event delegation, like the click). For Enter or Space it sends a `click` event on the focused region. `js/anatomy.js` then selects the muscle and sends `muscleSelected`, so the exercise list and the filters need no new code. `preventDefault()` stops Space from scrolling the page, and `event.repeat` is ignored so a held key selects only once.
+3. `aria-pressed` is updated on every `muscleSelected` event, so a screen reader announces which muscle is selected.
+4. **Focus ring.** `:focus-visible` draws a 3 px dark blue (`#0b1f4d`) line with a white glow around the region. A stroke is used because `outline` is not drawn on SVG shapes in every browser, and `vector-effect: non-scaling-stroke` keeps the line 3 px wide on every screen size. The regions lie on the body picture, which is light grey in both themes, so one ring colour works in both. Measured values and the test are in `docs/sprint-4/keyboard-access-hassan.md`. The ring appears for keyboard focus only, not after a mouse click.
+
 ### Known limits
 - The back shapes are hand-measured polygons and follow the muscle outlines only roughly.
-- The shapes can only be selected with a mouse or a finger at the moment. Keyboard access (Tab, Enter, Space) is planned for week 2 of Sprint 4.
+- The left and the right part of one muscle (for example both shoulders) are two Tab stops with the same name.
+- A heatmap colour is painted at 45 % opacity on top of the body picture. Red (step 3) on the red muscles of the picture is hard to see; this was found by looking at the page, it is not a measured value.
 - Forearms, neck and hands are not clickable on the back view.
-
 
 ## Sprint 4 — Front Muscle Heatmap and Workout Recommendations
 
