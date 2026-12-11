@@ -2,6 +2,7 @@
 // Data is kept in JSON files in server/data/; there is no database.
 const express = require("express");
 const usersRouter = require("./routes/users");
+const workoutsRouter = require("./routes/workouts");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -13,6 +14,7 @@ const ALLOWED_ORIGINS = ["http://localhost:8000", "http://127.0.0.1:8000"];
 
 app.use(function (req, res, next) {
   const origin = req.headers.origin;
+  
 
   if (ALLOWED_ORIGINS.includes(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
@@ -37,6 +39,8 @@ app.get("/api/health", function (req, res) {
   res.json({ status: "ok" });
 });
 
+// Workout history of the logged-in user: GET and POST /api/workouts.
+app.use("/api", workoutsRouter);
 // User accounts: POST /api/register and POST /api/login.
 app.use("/api", usersRouter);
 
