@@ -144,6 +144,69 @@
   function hideTooltip() {
     tooltip.hidden = true;
   }
+  /* ---------- heatmap on the back view (Sprint 4) ---------- */
+
+  // js/recommendations.js counts the workout history once (analyseHistory) and sends the result in
+  // the event 'fatagym:history-stats': { chest: { count, last }, back: {...}, ... }.
+  // js/anatomy.js paints the front from it. The back is painted here from the same event, so the
+  // counting is not copied and both views always show the same numbers. The colours are
+  // --heat-1 ... --heat-3, the same variables the legend uses.
+  function updateBackHeatmap(stats) {
+    stats = stats || {};
+    backSvg.querySelectorAll('.muscle[data-muscle]').forEach((region) => {
+      const muscle = region.dataset.muscle;
+      const count = (stats[muscle] && stats[muscle].count) || 0;
+      const intensity = Math.min(count, 3);
+      region.dataset.intensity = String(intensity);
+      region.dataset.count = String(count);
+      region.style.setProperty('--heatmap-color', intensity ? 'var(--heat-' + intensity + ')' : 'transparent');
+
+      let title = region.querySelector('title');
+      if (!title) {
+        title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+        region.prepend(title);
+      }
+      title.textContent = 'Muscle: ' + muscle + '\nExercises in history: ' + count + '\nIntensity: ' + intensity + '/3';
+    });
+  }
+
+  updateBackHeatmap();
+  document.addEventListener('fatagym:history-stats', (event) => updateBackHeatmap(event.detail));
+
+  /* ---------- keyboard access to the map (NFR-07) ---------- */
+
+  // Every muscle region of both maps becomes a button the keyboard can reach: Tab moves from region
+  // to region, Enter or Space selects it. The front regions are made by js/anatomy.js, so the
+  // attributes are added here and that file is not edited.
+  [['front', frontSvg], ['back', backSvg]].forEach(([view, svg]) => {
+    svg.querySelectorAll('.muscle').forEach((region) => {
+      const name = MUSCLE_NAMES[region.dataset.muscle] || region.dataset.muscle;
+      region.setAttribute('tabindex', '0');
+      region.setAttribute('role', 'button');
+      region.setAttribute('aria-label', name + ', ' + view + ' view');
+      region.setAttribute('aria-pressed', 'false');
+    });
+  });
+
+  // One listener on the container, like the click. Enter and Space send the same click event a
+  // mouse would send, so js/anatomy.js selects the muscle and sends muscleSelected as usual.
+  root.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' && event.key !== ' ' && event.key !== 'Spacebar') return;
+    const region = event.target.closest && event.target.closest('.muscle');
+    if (!region) return;
+    event.preventDefault();               // Space must not scroll the page
+    if (event.repeat) return;             // holding the key selects only once
+    region.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  });
+
+  // The selected state is also told to screen readers.
+  document.addEventListener('muscleSelected', (event) => {
+    const selected = event.detail && event.detail.muscle;
+    root.querySelectorAll('.muscle').forEach((region) => {
+      region.setAttribute('aria-pressed', String(region.dataset.muscle === selected));
+    });
+  });
+
   const style = document.createElement('style');
   style.textContent = `
     /* #anatomy-view is a row flex container (css/anatomy.css). With the Front/Back bar inside it,
@@ -202,11 +265,31 @@
       --heat-1: #a67c00;
       --heat-2: #c2570c;
     }
-    /* js/anatomy.js sets --heatmap-color on every region; !important lets these theme values win
-       without editing that file. */
-    #anatomy-view .muscle[data-intensity="1"] { --heatmap-color: var(--heat-1) !important; }
-    #anatomy-view .muscle[data-intensity="2"] { --heatmap-color: var(--heat-2) !important; }
-    #anatomy-view .muscle[data-intensity="3"] { --heatmap-color: var(--heat-3) !important; }
+    /* Back view heatmap: the same look as the front rules in js/anatomy.js. The front colours come
+       from --heat-1 ... --heat-3 above, so both views change with the theme. */
+    #anatomy-view svg[data-view="back"] .muscle[data-intensity]:not([data-intensity="0"]) {
+      fill: var(--heatmap-color);
+      fill-opacity: 0.45;
+    }
+    #anatomy-view svg[data-view="back"] .muscle[data-intensity]:not([data-intensity="0"]):hover,
+    #anatomy-view svg[data-view="back"] .muscle[data-intensity]:not([data-intensity="0"]).selected {
+      fill-opacity: 0.65;
+    }
+
+    /* Keyboard focus. The ring is dark with a light glow, because the regions lie on the body
+       picture, which is light grey in both themes. A stroke is used instead of outline, because
+       outline is not drawn on SVG shapes in every browser. non-scaling-stroke keeps it 3 px wide
+       on every screen size and replaces the wide transparent stroke some back regions have. */
+    #anatomy-view .muscle:focus {
+      outline: none;
+    }
+    #anatomy-view .muscle:focus-visible {
+      stroke: #0b1f4d;
+      stroke-width: 3px;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+      filter: drop-shadow(0 0 2px #ffffff) drop-shadow(0 0 2px #ffffff);
+    }
 
     .heat-legend {
       display: flex;
