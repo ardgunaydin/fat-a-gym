@@ -1,6 +1,11 @@
 // Workout history (FR-10, first part): finished workouts are kept in LocalStorage.
 const HISTORY_STORAGE_KEY = "fat-a-gym-history";
 
+// The history grows with every workout, so only the newest ones are shown at first
+// and the rest are opened with a button. Nothing is deleted.
+const HISTORY_PAGE_SIZE = 5;
+let visibleWorkoutCount = HISTORY_PAGE_SIZE;
+
 function getWorkoutHistory() {
   const savedHistory = localStorage.getItem(HISTORY_STORAGE_KEY);
 
@@ -79,6 +84,8 @@ function createFinishWorkoutButton(container) {
       return;
     }
 
+    // The new workout is the first one, so the list starts from the top again.
+    visibleWorkoutCount = HISTORY_PAGE_SIZE;
     renderWorkoutList(document.getElementById("workout-list"));
     renderWorkoutHistory(container);
     document.dispatchEvent(new CustomEvent("workoutFinished"));
@@ -102,6 +109,7 @@ function createClearConfirmation(container) {
 
   yesButton.addEventListener("click", function () {
     localStorage.removeItem(HISTORY_STORAGE_KEY);
+    visibleWorkoutCount = HISTORY_PAGE_SIZE;
     renderWorkoutHistory(container);
     document.dispatchEvent(new CustomEvent("historyCleared"));
   });
@@ -164,9 +172,10 @@ function renderWorkoutHistory(container) {
   // The button only appears when there is something to clear.
   buttons.appendChild(createClearHistoryButton(container));
 
+  const shownWorkouts = history.slice(0, visibleWorkoutCount);
   const list = document.createElement("ul");
 
-  history.forEach(function (entry) {
+  shownWorkouts.forEach(function (entry) {
     const item = document.createElement("li");
 
     const date = document.createElement("strong");
@@ -180,6 +189,22 @@ function renderWorkoutHistory(container) {
   });
 
   container.appendChild(list);
+
+  // Older workouts are still saved; they are only one click away.
+  if (history.length > shownWorkouts.length) {
+    const remaining = history.length - shownWorkouts.length;
+    const moreButton = document.createElement("button");
+    moreButton.type = "button";
+    moreButton.className = "history-more";
+    moreButton.textContent = "Show older workouts (" + remaining + " left)";
+
+    moreButton.addEventListener("click", function () {
+      visibleWorkoutCount = visibleWorkoutCount + HISTORY_PAGE_SIZE;
+      renderWorkoutHistory(container);
+    });
+
+    container.appendChild(moreButton);
+  }
 }
 
 // The section is created here, so the shared index.html only gets the script line.
@@ -199,7 +224,8 @@ function createHistorySection() {
     "#workout-history .history-confirm { flex-basis: 100%; display: grid; gap: 0.5rem;" +
     " justify-items: start; }" +
     "#workout-history .history-confirm span { font-size: var(--text-sm); color: var(--muted); }" +
-    "#workout-history .history-confirm-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }";
+    "#workout-history .history-confirm-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }" +
+    "#workout-history .history-more { margin-top: 0.5rem; }";
   document.head.appendChild(placement);
 
   const section = document.createElement("section");
