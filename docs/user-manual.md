@@ -107,8 +107,10 @@ The available equipment options depend on the selected muscle group. If no exerc
 1. Build your workout in **My Workout**, then select **Finish Workout** in the history section below it.
 2. The finished workout is added to **Workout History** with its date, its time and the names of its exercises, and **My Workout** is emptied for the next session.
 3. The newest workout is at the top of the list.
-4. Your history is stored in this browser, so it is still there after you refresh the page.
-5. Before you finish your first workout the section shows **No finished workouts yet.**
+4. When you are logged in, your history is saved to your account, so you see the same workouts after you log in on
+another computer. Without a login it is stored in this browser.
+5. The five newest workouts are shown. Select **Show older workouts** to open five more; nothing is ever removed.
+6. Before you finish your first workout the section shows **No finished workouts yet.**
 
 ![My Workout with two exercises and the Finish Workout button in the workout history section](images/user-manual/finish-workout.png)
 
@@ -116,7 +118,9 @@ The available equipment options depend on the selected muscle group. If no exerc
 
 ### Clearing your workout history
 
-1. The **Clear History** button appears next to Finish Workout as soon as you have at least one finished workout.
+1. The **Clear History** button appears next to Finish Workout as soon as you have at least one finished workout and
+you are not logged in. It removes the workouts saved in this browser; the workouts of your account are kept on the
+server.
 2. Select it, and the section asks **Delete all finished workouts? This cannot be undone.**
 3. Select **Cancel** to keep everything, or **Yes, clear** to delete the whole history.
 4. After clearing, the history shows **No finished workouts yet.** again and the statistics are emptied with it.
