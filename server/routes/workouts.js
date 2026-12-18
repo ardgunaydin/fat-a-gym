@@ -2,6 +2,7 @@
 // Each logged-in user sees only their own workouts. They are kept in
 // server/data/workouts.json in the same shape that js/history.js saves.
 const express = require("express");
+const crypto = require("crypto");
 const fs = require("fs/promises");
 const path = require("path");
 const { findUserByToken } = require("./users");
@@ -10,11 +11,27 @@ const router = express.Router();
 const WORKOUTS_FILE = path.join(__dirname, "..", "data", "workouts.json");
 
 // Reads all saved workouts; a missing file means there are none yet.
+// Workouts saved before Sprint 5 have no id, so they get one here and the file
+// is written again; every workout can then be deleted by its id.
 async function readWorkouts() {
   try {
     const text = await fs.readFile(WORKOUTS_FILE, "utf8");
-    const workouts = JSON.parse(text);
-    return Array.isArray(workouts) ? workouts : [];
+    const parsed = JSON.parse(text);
+    const workouts = Array.isArray(parsed) ? parsed : [];
+    let addedIds = false;
+
+    workouts.forEach(function (workout) {
+      if (!workout.id) {
+        workout.id = crypto.randomUUID();
+        addedIds = true;
+      }
+    });
+
+    if (addedIds) {
+      await writeWorkouts(workouts);
+    }
+
+    return workouts;
   } catch (error) {
     if (error.code === "ENOENT") {
       return [];
@@ -62,6 +79,7 @@ router.get("/workouts", requireUser, async function (req, res, next) {
       })
       .map(function (workout) {
         return {
+          id: workout.id,
           finishedAt: workout.finishedAt,
           exercises: workout.exercises,
           muscles: workout.muscles
@@ -89,6 +107,7 @@ router.post("/workouts", requireUser, async function (req, res, next) {
 
     const date = new Date(body.finishedAt);
     const entry = {
+      id: crypto.randomUUID(),
       finishedAt: Number.isNaN(date.getTime()) ? new Date().toISOString() : date.toISOString(),
       exercises: body.exercises,
       muscles: isListOfStrings(body.muscles) ? body.muscles : []
