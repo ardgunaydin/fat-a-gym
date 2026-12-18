@@ -133,7 +133,18 @@ function addWorkoutToHistory(workout) {
   return history;
 }
 
-// Written as "27 Nov 2026, 09:16", because the stored date is an unreadable ISO line.
+// Written as "December 2026": the heading above a group of workouts.
+function formatMonthLabel(isoDate) {
+  const date = new Date(isoDate);
+
+  if (Number.isNaN(date.getTime())) {
+    return "Unknown date";
+  }
+
+  return date.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+}
+
+// Written as "18 Dec, 14:20", because the year is already in the month heading.
 function formatHistoryDate(isoDate) {
   const date = new Date(isoDate);
 
@@ -141,8 +152,39 @@ function formatHistoryDate(isoDate) {
     return "Unknown date";
   }
 
-  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) +
+  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) +
     ", " + date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+}
+
+// The history is already sorted, newest first, so a new group starts when the month changes.
+function groupWorkoutsByMonth(workouts) {
+  const groups = [];
+
+  workouts.forEach(function (entry) {
+    const label = formatMonthLabel(entry.finishedAt);
+    const lastGroup = groups[groups.length - 1];
+
+    if (lastGroup && lastGroup.label === label) {
+      lastGroup.workouts.push(entry);
+      return;
+    }
+
+    groups.push({ label: label, workouts: [entry] });
+  });
+
+  return groups;
+}
+
+// The heading shows the total of the month, not the rows drawn on the screen.
+function countWorkoutsByMonth(workouts) {
+  const totals = {};
+
+  workouts.forEach(function (entry) {
+    const label = formatMonthLabel(entry.finishedAt);
+    totals[label] = (totals[label] || 0) + 1;
+  });
+
+  return totals;
 }
 
 // The completed marks are cleared too, so the next workout does not start with old ticks.
@@ -262,22 +304,30 @@ function renderWorkoutHistory(container) {
   }
 
   const shownWorkouts = history.slice(0, visibleWorkoutCount);
-  const list = document.createElement("ul");
+  const monthTotals = countWorkoutsByMonth(history);
 
-  shownWorkouts.forEach(function (entry) {
-    const item = document.createElement("li");
+  groupWorkoutsByMonth(shownWorkouts).forEach(function (group) {
+    const monthHeading = document.createElement("h3");
+    monthHeading.className = "history-month";
+    monthHeading.textContent = group.label + " (" + monthTotals[group.label] + ")";
 
-    const date = document.createElement("strong");
-    date.textContent = formatHistoryDate(entry.finishedAt);
+    const list = document.createElement("ul");
 
-    const exercises = document.createElement("span");
-    exercises.textContent = " - " + entry.exercises.join(", ");
+    group.workouts.forEach(function (entry) {
+      const item = document.createElement("li");
 
-    item.append(date, exercises);
-    list.appendChild(item);
+      const date = document.createElement("strong");
+      date.textContent = formatHistoryDate(entry.finishedAt);
+
+      const exercises = document.createElement("span");
+      exercises.textContent = " - " + entry.exercises.join(", ");
+
+      item.append(date, exercises);
+      list.appendChild(item);
+    });
+
+    container.append(monthHeading, list);
   });
-
-  container.appendChild(list);
 
   // Older workouts are still saved; they are only one click away.
   if (history.length > shownWorkouts.length) {
@@ -314,7 +364,10 @@ function createHistorySection() {
     " justify-items: start; }" +
     "#workout-history .history-confirm span { font-size: var(--text-sm); color: var(--muted); }" +
     "#workout-history .history-confirm-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }" +
-    "#workout-history .history-more { margin-top: 0.5rem; }";
+    "#workout-history .history-more { margin-top: 0.5rem; }" +
+    "#workout-history .history-month { margin: 1rem 0 0.25rem; font-size: var(--text-sm);" +
+    " text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted);" +
+    " border-bottom: 1px solid var(--border); padding-bottom: 0.25rem; }";
   document.head.appendChild(placement);
 
   const section = document.createElement("section");
