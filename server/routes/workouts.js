@@ -123,4 +123,26 @@ router.post("/workouts", requireUser, async function (req, res, next) {
   }
 });
 
+// DELETE /api/workouts/:id: removes one of the logged-in user's workouts.
+// A workout of another user is answered like a missing one, so ids cannot be probed.
+router.delete("/workouts/:id", requireUser, async function (req, res, next) {
+  try {
+    const workouts = await readWorkouts();
+    const index = workouts.findIndex(function (workout) {
+      return workout.id === req.params.id && workout.username === req.user.username;
+    });
+
+    if (index === -1) {
+      return res.status(404).json({ error: "Workout not found." });
+    }
+
+    workouts.splice(index, 1);
+    await writeWorkouts(workouts);
+
+    res.status(204).end();
+  } catch (error) {
+    next(error);
+  }
+});
+
 module.exports = router;
