@@ -69,6 +69,15 @@ function isListOfStrings(value) {
   });
 }
 
+// Paged history: GET /api/workouts?page=2 answers one page with 10 workouts
+// (or ?limit=, at most 50). Without ?page the full list is returned, as before.
+const DEFAULT_PAGE_SIZE = 10;
+const MAX_PAGE_SIZE = 50;
+
+function readPositiveInteger(value) {
+  return /^[1-9][0-9]*$/.test(String(value)) ? Number(value) : null;
+}
+
 // GET /api/workouts: the logged-in user's workouts, newest first.
 router.get("/workouts", requireUser, async function (req, res, next) {
   try {
@@ -89,7 +98,25 @@ router.get("/workouts", requireUser, async function (req, res, next) {
         return b.finishedAt.localeCompare(a.finishedAt);
       });
 
-    res.json(own);
+    if (req.query.page === undefined) {
+      return res.json(own);
+    }
+
+    const page = readPositiveInteger(req.query.page);
+    const limit = req.query.limit === undefined ? DEFAULT_PAGE_SIZE : readPositiveInteger(req.query.limit);
+
+    if (page === null || limit === null || limit > MAX_PAGE_SIZE) {
+      return res.status(400).json({ error: "page must be 1 or more, and limit between 1 and " + MAX_PAGE_SIZE + "." });
+    }
+
+    const start = (page - 1) * limit;
+    res.json({
+      workouts: own.slice(start, start + limit),
+      page: page,
+      limit: limit,
+      total: own.length,
+      totalPages: Math.ceil(own.length / limit)
+    });
   } catch (error) {
     next(error);
   }
