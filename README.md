@@ -68,11 +68,13 @@ npm start
 | `/api/register` | POST | `{ "username", "password" }` | `201` with `{ "username", "token" }`; `400` for an invalid user name or a password shorter than 6 characters; `409` when the user name is taken |
 | `/api/login` | POST | `{ "username", "password" }` | `200` with `{ "username", "token" }`; `401` for a wrong user name or password |
 | `/api/workouts` | GET | — | `200` with the logged-in user's workouts, newest first; `401` without a valid token |
-| `/api/workouts` | POST | `{ "finishedAt", "exercises", "muscles" }` | `201` with the saved workout; `400` when `exercises` is not a list of names; `401` without a valid token |
+| `/api/workouts?page=2&limit=10` | GET | — | `200` with `{ "workouts", "page", "limit", "total", "totalPages" }`; 10 workouts per page by default, `limit` at most 50; `400` for an invalid `page` or `limit` |
+| `/api/workouts` | POST | `{ "finishedAt", "exercises", "muscles" }` | `201` with the saved workout and its `id`; `400` when `exercises` is not a list of names; `401` without a valid token |
+| `/api/workouts/:id` | DELETE | — | `204` when the workout is deleted; `404` when it does not exist or belongs to another user; `401` without a valid token |
 
 Passwords are hashed with bcrypt (the `bcryptjs` package) and are never stored as plain text. Users are kept in `server/data/users.json`; this file holds password hashes and tokens, so it is not committed. A new token is created at every login.
 
-The workout routes need the token from `/api/login` in the `Authorization: Bearer <token>` header. Each user sees only their own workouts. They are kept in `server/data/workouts.json` in the same shape that `js/history.js` saves (`finishedAt`, `exercises`, `muscles`); this file is not committed either.
+The workout routes need the token from `/api/login` in the `Authorization: Bearer <token>` header. Each user sees only their own workouts, and every workout has an `id` that the delete route uses; workouts saved before Sprint 5 get an id the first time the file is read. Without `page`, `GET /api/workouts` still returns the full list as an array. They are kept in `server/data/workouts.json` in the same shape that `js/history.js` saves (`finishedAt`, `exercises`, `muscles`); this file is not committed either.
 
 The page itself is served on port 8000 (`python -m http.server 8000`), so the server allows requests from `http://localhost:8000` and `http://127.0.0.1:8000` (CORS). For example, from the browser console on that page:
 
