@@ -42,7 +42,7 @@ app.get("/api/health", function (req, res) {
 
 // Workout history of the logged-in user: GET and POST /api/workouts.
 app.use("/api", workoutsRouter);
-// Community: POST /api/shared shares one of the user's workouts.
+// Community: POST /api/shared and GET /api/feed.
 app.use("/api", sharedRouter);
 // User accounts: POST /api/register and POST /api/login.
 app.use("/api", usersRouter);

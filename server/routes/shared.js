@@ -1,4 +1,5 @@
-// Community (Sprint 5): POST /api/shared shares one of your workouts.
+// Community (Sprint 5): POST /api/shared shares one of your workouts and
+// GET /api/feed lists what all users have shared.
 // Shared workouts are kept in server/data/shared.json as a copy, so a shared
 // workout stays visible even when it is later deleted from the history.
 const express = require("express");
@@ -83,6 +84,43 @@ router.post("/shared", requireUser, async function (req, res, next) {
     await writeShared(posts);
 
     res.status(201).json(post);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// The feed is answered in pages: GET /api/feed?page=2 gives 10 posts per page
+// (or ?limit=, at most 50). Without ?page the first page is returned.
+const DEFAULT_PAGE_SIZE = 10;
+const MAX_PAGE_SIZE = 50;
+
+function readPositiveInteger(value) {
+  return /^[1-9][0-9]*$/.test(String(value)) ? Number(value) : null;
+}
+
+// GET /api/feed: the workouts that all users have shared, newest first.
+router.get("/feed", requireUser, async function (req, res, next) {
+  try {
+    const page = req.query.page === undefined ? 1 : readPositiveInteger(req.query.page);
+    const limit = req.query.limit === undefined ? DEFAULT_PAGE_SIZE : readPositiveInteger(req.query.limit);
+
+    if (page === null || limit === null || limit > MAX_PAGE_SIZE) {
+      return res.status(400).json({ error: "page must be 1 or more, and limit between 1 and " + MAX_PAGE_SIZE + "." });
+    }
+
+    const posts = await readShared();
+    posts.sort(function (a, b) {
+      return b.sharedAt.localeCompare(a.sharedAt);
+    });
+
+    const start = (page - 1) * limit;
+    res.json({
+      posts: posts.slice(start, start + limit),
+      page: page,
+      limit: limit,
+      total: posts.length,
+      totalPages: Math.ceil(posts.length / limit)
+    });
   } catch (error) {
     next(error);
   }
