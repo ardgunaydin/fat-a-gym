@@ -5,7 +5,7 @@ const express = require("express");
 const crypto = require("crypto");
 const fs = require("fs/promises");
 const path = require("path");
-const { findUserByToken } = require("./users");
+const { requireUser } = require("../auth");
 
 const router = express.Router();
 const WORKOUTS_FILE = path.join(__dirname, "..", "data", "workouts.json");
@@ -42,25 +42,6 @@ async function readWorkouts() {
 
 async function writeWorkouts(workouts) {
   await fs.writeFile(WORKOUTS_FILE, JSON.stringify(workouts, null, 2));
-}
-
-// Only logged-in users may use these routes. The token from /api/login is sent as
-// "Authorization: Bearer <token>"; the user is stored in req.user for the route.
-async function requireUser(req, res, next) {
-  try {
-    const header = req.headers.authorization || "";
-    const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
-    const user = await findUserByToken(token);
-
-    if (!user) {
-      return res.status(401).json({ error: "Please log in first." });
-    }
-
-    req.user = user;
-    next();
-  } catch (error) {
-    next(error);
-  }
 }
 
 function isListOfStrings(value) {
