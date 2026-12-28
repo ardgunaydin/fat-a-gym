@@ -154,3 +154,4 @@ router.delete("/workouts/:id", requireUser, async function (req, res, next) {
 });
 
 module.exports = router;
+module.exports.readWorkouts = readWorkouts;
