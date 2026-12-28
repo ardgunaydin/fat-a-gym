@@ -3,6 +3,7 @@
 const express = require("express");
 const usersRouter = require("./routes/users");
 const workoutsRouter = require("./routes/workouts");
+const sharedRouter = require("./routes/shared");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -41,6 +42,8 @@ app.get("/api/health", function (req, res) {
 
 // Workout history of the logged-in user: GET and POST /api/workouts.
 app.use("/api", workoutsRouter);
+// Community: POST /api/shared and GET /api/feed.
+app.use("/api", sharedRouter);
 // User accounts: POST /api/register and POST /api/login.
 app.use("/api", usersRouter);
 
